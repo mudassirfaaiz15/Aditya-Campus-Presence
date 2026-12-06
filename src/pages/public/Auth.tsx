@@ -95,7 +95,15 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         toast.success('Signed in');
       }
       await qc.invalidateQueries();
-      navigate(from, { replace: true });
+      // Staff onboarding: officials link their directory profile, operators pick the officials they assist.
+      let target = from;
+      if (kind !== 'student' && from === '/dashboard') {
+        const { data: c } = await supabase.rpc('get_my_context');
+        const ctx = c as { linked_faculty_id: string | null; assigned_faculty_ids: string[]; roles: string[] } | null;
+        if (kind === 'official' && ctx?.roles.includes('official') && !ctx.linked_faculty_id) target = '/claim-profile';
+        if (kind === 'operator' && ctx?.roles.includes('operator') && !ctx.assigned_faculty_ids?.length) target = '/operator';
+      }
+      navigate(target, { replace: true });
     } catch (e) {
       toast.error(isRegister ? 'Registration failed' : 'Sign-in failed', { description: errorMessage(e) });
     }
@@ -168,7 +176,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         </div>
         {kind !== 'student' && isRegister && (
           <p className="mt-4 rounded-xl border border-line bg-white p-4 text-[12.5px] text-ink-2">
-            <strong>How staff linking works:</strong> if your employee ID is in the trusted employee registry, your faculty profile (officials) or assigned officials (operators) are linked automatically. Otherwise you can use the portal immediately in read-only mode while an administrator verifies your identity once.
+            <strong>What happens next:</strong> {kind === 'official' ? 'you will search your name in the Cabin Directory and select your profile — its photo and details become yours and you can set your availability straight away.' : 'you will choose the officials you assist and can update their availability straight away.'} No administrator approval is needed.
           </p>
         )}
       </motion.div>

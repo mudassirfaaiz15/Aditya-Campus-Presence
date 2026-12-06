@@ -124,5 +124,39 @@ const left = await official.from('official_events').select('id').eq('title', 'Li
 check('owner deletes events', !left.error && left.data.length === 0);
 await official.rpc('publish_faculty_status', { p_faculty_id: ananya, p_status: 'available' });
 
+// --- Self-service linking: officials claim their directory profile, operators choose their officials
+const ctx2 = async (c) => (await c.rpc('get_my_context')).data;
+r = await student.rpc('claim_faculty_profile', { p_faculty_id: lakshmi });
+check('student cannot claim a faculty profile', !!r.error);
+r = await official2.rpc('claim_faculty_profile', { p_faculty_id: ananya });
+check('official cannot claim a profile linked to someone else', !!r.error && /already linked/i.test(r.error.message), r.error?.message);
+r = await official2.rpc('release_my_faculty_profile');
+check('official can unlink their profile', !r.error && (await ctx2(official2)).linked_faculty_id === null, r.error?.message);
+const claimed = (await official2.rpc('claimed_faculty_ids')).data;
+check('released profile is free to claim again', Array.isArray(claimed) && !claimed.includes(kiran) && claimed.includes(ananya));
+r = await official2.rpc('publish_faculty_status', { p_faculty_id: kiran, p_status: 'available' });
+check('unlinked official cannot update that profile', !!r.error);
+r = await official2.rpc('claim_faculty_profile', { p_faculty_id: kiran });
+check('official claims their profile by selecting it (no approval)', !r.error && (await ctx2(official2)).linked_faculty_id === kiran, r.error?.message);
+r = await official2.rpc('publish_faculty_status', { p_faculty_id: kiran, p_status: 'available' });
+check('newly linked official can update their status immediately', !r.error, r.error?.message);
+
+r = await student.rpc('operator_add_official', { p_faculty_id: lakshmi });
+check('student cannot add officials to manage', !!r.error);
+r = await operator.rpc('operator_add_official', { p_faculty_id: lakshmi });
+check('operator adds an official without approval', !r.error && (await ctx2(operator)).assigned_faculty_ids.includes(lakshmi), r.error?.message);
+r = await operator.rpc('publish_faculty_status', { p_faculty_id: lakshmi, p_status: 'in_meeting' });
+check('operator can update the official they added', !r.error, r.error?.message);
+const myOps = (await official.rpc('get_my_operators')).data ?? [];
+const opUid = (await operator.auth.getUser()).data.user.id;
+check('official sees which operators manage their status', myOps.some((o) => o.operator_id === opUid));
+await official.rpc('official_remove_operator', { p_operator_id: opUid });
+r = await operator.rpc('publish_faculty_status', { p_faculty_id: ananya, p_status: 'available' });
+check('official can remove an operator; that operator loses access', !!r.error);
+await operator.rpc('operator_add_official', { p_faculty_id: ananya });   // restore demo state
+await operator.rpc('operator_remove_official', { p_faculty_id: lakshmi });
+r = await operator.rpc('publish_faculty_status', { p_faculty_id: lakshmi, p_status: 'available' });
+check('operator removing an official also removes access', !!r.error);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

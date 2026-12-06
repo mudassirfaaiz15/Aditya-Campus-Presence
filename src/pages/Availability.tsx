@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
-import { History, Search, Timer } from 'lucide-react';
+import { History, Search, Timer, UserPlus } from 'lucide-react';
 import { Button, Card, EmptyState, ErrorState, Modal, PageHeader, Spinner, StatusBadge } from '@/components/ui';
 import { Avatar, FacultyDialog, ReadOnlyNotice, StatusPickerPanel } from '@/components/faculty/FacultyParts';
 import { useDirectory, usePublishStatus, type Faculty } from '@/features/faculty/api';
@@ -12,6 +12,9 @@ import { STATUS_META, type AvailabilityStatus } from '@/lib/status';
 import { durationLabel, formatDateTime, freshness, nextDailyReset } from '@/lib/time';
 import { searchScore } from '@/lib/utils';
 import { useCanEdit } from './Directory';
+import { ClaimProfilePanel } from './ClaimProfile';
+import { ProfileSearch } from '@/components/identity/ProfileSearch';
+import { useOperatorAssignment } from '@/features/identity/api';
 
 function ResetCountdown() {
   const ms = nextDailyReset().getTime() - Date.now();
@@ -63,14 +66,13 @@ export function UpdateAvailability() {
       {isPending ? <Spinner /> : mine ? (
         <StatusControlCard f={mine} />
       ) : (
-        <Card className="p-5">
-          <h3 className="font-semibold">Your account isn't linked to a faculty profile yet</h3>
-          <p className="mt-1 text-[14px] text-ink-2">
-            {ctx?.registry_status === 'not_registered'
-              ? 'Your employee ID is not in the trusted employee registry. You can use Campus Presence now; an administrator links your profile once after verifying your identity — no repeated approvals afterwards.'
-              : 'Linking is pending a one-time identity verification by the administrator.'}
-            {isAdmin && ' As an administrator you can still update any profile below.'}
+        <Card className="p-5 sm:p-6">
+          <h3 className="text-[17px] font-semibold">First, find yourself in the Cabin Directory</h3>
+          <p className="mb-4 mt-1 text-[14px] text-ink-2">
+            Search your name and select your profile. It is linked to Employee ID <strong>{ctx?.profile?.identifier}</strong> and you can set your availability straight away.
+            {isAdmin && ' As an administrator you can also update any profile below.'}
           </p>
+          <ClaimProfilePanel />
         </Card>
       )}
 
@@ -151,11 +153,24 @@ export function AvailabilityHistory() {
   );
 }
 
+function OperatorPicker() {
+  const { ctx } = useAuth();
+  const assign = useOperatorAssignment();
+  const mine = new Set(ctx?.assigned_faculty_ids ?? []);
+  return (
+    <ProfileSearch placeholder="Search an official’s name…" autoFocus
+      onPick={(f) => !mine.has(f.id) && assign.mutate({ facultyId: f.id, add: true })}
+      badge={(f) => mine.has(f.id) ? { text: 'Added ✓', tone: 'ok', disabled: true } : { text: assign.isPending && assign.variables?.facultyId === f.id ? 'Adding…' : '+ Add' }} />
+  );
+}
+
 export function OperatorPage() {
   const { ctx } = useAuth();
   const { data, isPending } = useDirectory();
   const [q, setQ] = useState('');
   const [historyFor, setHistoryFor] = useState<Faculty | null>(null);
+  const [adding, setAdding] = useState(false);
+  const assign = useOperatorAssignment();
   const assigned = useMemo(() => (data ?? []).filter((f) => ctx?.assigned_faculty_ids?.includes(f.id)).filter((f) => !q || searchScore(f.search_text, f.display_name, q) > 0), [data, ctx, q]);
   const { data: mine } = useQuery({
     queryKey: ['my-status-updates'],
@@ -167,16 +182,25 @@ export function OperatorPage() {
   });
   return (
     <div>
-      <PageHeader title="My Assigned Officials" description="Confirm the availability of the officials you assist. Updates publish instantly to everyone." />
+      <PageHeader title="My Assigned Officials" description="Confirm the availability of the officials you assist. Updates publish instantly to everyone." actions={assigned.length > 0 && <Button onClick={() => setAdding(true)}><UserPlus className="h-4 w-4" /> Add official</Button>} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><ResetCountdown />{(ctx?.assigned_faculty_ids?.length ?? 0) > 3 && <input className="input max-w-xs" placeholder="Filter officials…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter assigned officials" />}</div>
       {isPending ? <Spinner /> : assigned.length === 0 ? (
-        <EmptyState title="No officials assigned yet" description={ctx?.registry_status === 'verified' ? 'No assignments match your filter.' : 'Your employee ID has no pre-provisioned assignments. The administrator assigns officials to operators once after verifying your identity.'} />
+        q ? <EmptyState title="No officials match your filter" /> : (
+          <Card className="p-5 sm:p-6">
+            <h3 className="text-[17px] font-semibold">Choose the officials you assist</h3>
+            <p className="mb-4 mt-1 text-[14px] text-ink-2">Search their names in the Cabin Directory and add them. You can update their availability straight away — no approval needed. Officials can see who manages their status.</p>
+            <OperatorPicker />
+          </Card>
+        )
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {assigned.map((f) => (
             <div key={f.id}>
               <StatusControlCard f={f} />
-              <button className="mt-2 text-[13px] text-brand hover:underline" onClick={() => setHistoryFor(f)}>View history for {f.display_name}</button>
+              <div className="mt-2 flex items-center justify-between">
+                <button className="text-[13px] text-brand hover:underline" onClick={() => setHistoryFor(f)}>View history</button>
+                <button className="text-[13px] text-muted hover:text-st-unavailable" onClick={() => assign.mutate({ facultyId: f.id, add: false })}>Remove from my list</button>
+              </div>
             </div>
           ))}
         </div>
@@ -192,6 +216,9 @@ export function OperatorPage() {
           </li>
         ))}
       </ol>
+      <Modal open={adding} onOpenChange={setAdding} title="Add an official" description="Search the Cabin Directory and add the officials you assist.">
+        <OperatorPicker />
+      </Modal>
       {historyFor && (
         <Modal open onOpenChange={(o) => !o && setHistoryFor(null)} title="Availability history" description={historyFor.display_name} wide>
           <HistoryList facultyId={historyFor.id} />

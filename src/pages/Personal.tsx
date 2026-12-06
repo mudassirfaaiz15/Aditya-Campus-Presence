@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Bell, BookMarked, CheckCheck, Trash2 } from 'lucide-react';
-import { Button, Card, EmptyState, Field, PageHeader, Spinner } from '@/components/ui';
-import { FacultyCard, FacultyDialog } from '@/components/faculty/FacultyParts';
-import { useBookmarks, useDirectory, useSubscriptions, type Faculty } from '@/features/faculty/api';
+import { Bell, BookMarked, Building2, CheckCheck, Mail, Trash2, UserCog } from 'lucide-react';
+import { Button, Card, EmptyState, Field, PageHeader, Spinner, StatusBadge } from '@/components/ui';
+import { Avatar, FacultyCard, FacultyDialog } from '@/components/faculty/FacultyParts';
+import { useMyOperators, useReleaseProfile, useRemoveOperator } from '@/features/identity/api';
+import { useBookmarks, useDirectory, useFacultyMap, useSubscriptions, type Faculty } from '@/features/faculty/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { errorMessage, supabase } from '@/lib/supabase';
 import { formatDateTime } from '@/lib/time';
@@ -77,6 +78,67 @@ export function AskCampusPage() {
   );
 }
 
+function LinkedProfileCard() {
+  const { ctx, isOfficial, isOperator } = useAuth();
+  const byId = useFacultyMap();
+  const release = useReleaseProfile();
+  const ops = useMyOperators(isOfficial && !!ctx?.linked_faculty_id);
+  const removeOp = useRemoveOperator();
+  const f = ctx?.linked_faculty_id ? byId.get(ctx.linked_faculty_id) : undefined;
+  if (isOperator) {
+    const managed = (ctx?.assigned_faculty_ids ?? []).map((id) => byId.get(id)).filter(Boolean) as Faculty[];
+    return (
+      <Card className="mb-6 p-6">
+        <div className="flex items-center justify-between"><h2 className="text-[16px] font-semibold">Officials I manage</h2><Link to="/operator" className="text-[13px] font-semibold text-brand">Manage →</Link></div>
+        {managed.length === 0 ? <p className="mt-2 text-[14px] text-muted">None yet. <Link to="/operator" className="font-semibold text-brand">Add the officials you assist</Link>.</p> : (
+          <ul className="mt-3 divide-y divide-line">{managed.map((m) => <li key={m.id} className="flex items-center gap-3 py-2.5"><Avatar name={m.display_name} src={m.photo_url} size={36} status={m.effective_status} /><span className="min-w-0 flex-1 truncate text-[14px] font-medium">{m.display_name}</span><StatusBadge status={m.effective_status} /></li>)}</ul>
+        )}
+      </Card>
+    );
+  }
+  if (!isOfficial) return null;
+  if (!f) return (
+    <Card className="mb-6 flex flex-col gap-3 bg-gold-soft p-6 sm:flex-row sm:items-center">
+      <p className="flex-1 text-[14px] text-ink-2"><strong className="text-ink">No directory profile linked.</strong> Find your name in the Cabin Directory to use your photo and details here.</p>
+      <Link to="/claim-profile"><Button>Find my profile</Button></Link>
+    </Card>
+  );
+  return (
+    <Card className="mb-6 overflow-hidden">
+      <div className="flex flex-col items-center gap-5 bg-navy p-6 text-white sm:flex-row">
+        <Avatar name={f.display_name} src={f.photo_url} size={112} status={f.effective_status} />
+        <div className="min-w-0 text-center sm:text-left">
+          <p className="eyebrow">Linked directory profile</p>
+          <h2 className="mt-1 font-display text-[26px] font-semibold text-white">{f.display_name}</h2>
+          <p className="text-[14px] text-white/80">{f.designation}</p>
+          <p className="text-[13px] text-white/60">{f.department_name}</p>
+          <div className="mt-2"><StatusBadge status={f.effective_status} className="!bg-white" /></div>
+        </div>
+      </div>
+      <dl className="grid gap-4 p-6 text-[14px] sm:grid-cols-2">
+        <div><dt className="text-muted">Employee ID</dt><dd className="font-semibold">{ctx?.profile?.identifier}</dd></div>
+        <div><dt className="text-muted">Cabin</dt><dd className="font-semibold">{[f.cabin, f.building].filter(Boolean).join(', ') || <span className="inline-flex items-center gap-1 font-normal text-muted"><Building2 className="h-4 w-4" />Not listed</span>}</dd></div>
+        {f.public_email && <div><dt className="text-muted">Public email</dt><dd className="inline-flex items-center gap-1.5 font-semibold"><Mail className="h-4 w-4 text-muted" />{f.public_email}</dd></div>}
+        {f.qualifications && <div><dt className="text-muted">Qualifications</dt><dd className="font-semibold">{f.qualifications}</dd></div>}
+      </dl>
+      <div className="border-t border-line p-6">
+        <h3 className="flex items-center gap-2 text-[14px] font-semibold"><UserCog className="h-4 w-4 text-muted" /> Operators who can update my status</h3>
+        {ops.data?.length ? (
+          <ul className="mt-2 divide-y divide-line">{ops.data.map((o) => (
+            <li key={o.operator_id} className="flex items-center gap-3 py-2 text-[14px]"><span className="flex-1">{o.full_name} <span className="text-muted">· {o.identifier}</span></span>
+              <Button size="sm" variant="ghost" loading={removeOp.isPending && removeOp.variables === o.operator_id} onClick={() => removeOp.mutate(o.operator_id)}>Remove</Button></li>
+          ))}</ul>
+        ) : <p className="mt-1 text-[13px] text-muted">No operators manage your status.</p>}
+      </div>
+      <div className="flex flex-wrap gap-2 border-t border-line p-6">
+        <Link to="/availability"><Button size="sm">Update availability</Button></Link>
+        <Link to="/claim-profile"><Button size="sm" variant="secondary">Change linked profile</Button></Link>
+        <Button size="sm" variant="ghost" className="!text-st-unavailable" loading={release.isPending} onClick={() => release.mutate()}>Unlink</Button>
+      </div>
+    </Card>
+  );
+}
+
 export function ProfilePage() {
   const { ctx, refreshContext } = useAuth();
   const p = ctx?.profile;
@@ -91,6 +153,7 @@ export function ProfilePage() {
   return (
     <div className="max-w-2xl">
       <PageHeader title="My Profile" />
+      <LinkedProfileCard />
       <Card className="p-6">
         <div className="mb-5 grid grid-cols-2 gap-3 text-[14px]">
           <div><p className="text-muted">{p.account_type === 'student' ? 'Roll number' : 'Employee ID'}</p><p className="font-semibold">{p.identifier}</p></div>
@@ -98,11 +161,13 @@ export function ProfilePage() {
         </div>
         <form onSubmit={save} className="space-y-4">
           <Field label="Full name" htmlFor="pf-name"><input id="pf-name" className="input" {...register('full_name', { required: true, minLength: 2 })} /></Field>
-          <div className="grid grid-cols-3 gap-3">
-            <Field label="Department" htmlFor="pf-d"><input id="pf-d" className="input" {...register('department')} /></Field>
-            <Field label="Year" htmlFor="pf-y"><input id="pf-y" className="input" {...register('academic_year')} /></Field>
-            <Field label="Section" htmlFor="pf-s"><input id="pf-s" className="input" {...register('section')} /></Field>
-          </div>
+          {p.account_type === 'student' ? (
+            <div className="grid grid-cols-3 gap-3">
+              <Field label="Department" htmlFor="pf-d"><input id="pf-d" className="input" {...register('department')} /></Field>
+              <Field label="Year" htmlFor="pf-y"><input id="pf-y" className="input" {...register('academic_year')} /></Field>
+              <Field label="Section" htmlFor="pf-s"><input id="pf-s" className="input" {...register('section')} /></Field>
+            </div>
+          ) : <Field label="Department" htmlFor="pf-d"><input id="pf-d" className="input" {...register('department')} /></Field>}
           <Field label="Contact email (optional)" htmlFor="pf-e"><input id="pf-e" type="email" className="input" {...register('contact_email')} /></Field>
           <Button type="submit" loading={formState.isSubmitting}>Save changes</Button>
         </form>
