@@ -158,5 +158,32 @@ await operator.rpc('operator_remove_official', { p_faculty_id: lakshmi });
 r = await operator.rpc('publish_faculty_status', { p_faculty_id: lakshmi, p_status: 'available' });
 check('operator removing an official also removes access', !!r.error);
 
+// ── Delete my account ────────────────────────────────────────────────────────
+{
+  const { createClient } = await import('@supabase/supabase-js');
+  const { randomBytes } = await import('node:crypto');
+  const { loadEnv } = await import('../lib/env.mjs');
+  const env = loadEnv();
+  const anonClient = () => createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  const tmpId = `TMP-DEL-${randomBytes(3).toString('hex').toUpperCase()}`;
+  const tmpEmail = `${tmpId.toLowerCase()}@staff.campus-presence.app`;
+  const tmpPw = 'Cp-' + randomBytes(9).toString('base64url') + '7a';
+  const reg = await anonClient().rpc('register_account', { p_account_type: 'official', p_identifier: tmpId, p_full_name: 'Temporary Test Official', p_password: tmpPw, p_department: null, p_academic_year: null });
+  check('throwaway official can register', !reg.error, reg.error?.message);
+  const tmp = anonClient();
+  await tmp.auth.signInWithPassword({ email: tmpEmail, password: tmpPw });
+  const cl = await tmp.rpc('claim_faculty_profile', { p_faculty_id: lakshmi });
+  check('throwaway official claims a profile', !cl.error, cl.error?.message);
+  const del = await tmp.rpc('delete_my_account');
+  check('user can delete their own account', !del.error, del.error?.message);
+  const again = await anonClient().auth.signInWithPassword({ email: tmpEmail, password: tmpPw });
+  check('deleted account can no longer sign in', !!again.error);
+  const freed = (await official2.rpc('claimed_faculty_ids')).data ?? [];
+  const stillListed = (await student.from('faculty_directory').select('id').eq('id', lakshmi).single()).data;
+  check('deleting an official frees their profile; the directory entry stays', !freed.includes(lakshmi) && !!stillListed);
+  const anonDel = await anonClient().rpc('delete_my_account');
+  check('signed-out visitors cannot call delete_my_account', !!anonDel.error);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

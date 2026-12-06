@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { Bell, BookMarked, Building2, CheckCheck, Mail, Trash2, UserCog } from 'lucide-react';
-import { Button, Card, EmptyState, Field, PageHeader, Spinner, StatusBadge } from '@/components/ui';
+import { AlertTriangle, Bell, BookMarked, Building2, CheckCheck, Mail, Trash2, UserCog } from 'lucide-react';
+import { Button, Card, EmptyState, Field, Modal, PageHeader, Spinner, StatusBadge } from '@/components/ui';
 import { Avatar, FacultyCard, FacultyDialog } from '@/components/faculty/FacultyParts';
 import { useMyOperators, useReleaseProfile, useRemoveOperator } from '@/features/identity/api';
 import { useBookmarks, useDirectory, useFacultyMap, useSubscriptions, type Faculty } from '@/features/faculty/api';
@@ -12,7 +12,7 @@ import { errorMessage, supabase } from '@/lib/supabase';
 import { formatDateTime } from '@/lib/time';
 import { ChatPanel } from '@/components/ai/AskCampus';
 import { useCanEdit } from './Directory';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 export function Bookmarks() {
   const { data, isPending } = useDirectory();
@@ -139,6 +139,53 @@ function LinkedProfileCard() {
   );
 }
 
+function DeleteAccountCard() {
+  const { ctx } = useAuth();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const del = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc('delete_my_account');
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await supabase.auth.signOut({ scope: 'local' });
+      qc.clear();
+      setOpen(false);
+      navigate('/', { replace: true });
+      toast.success('Your account has been deleted', { description: 'Thanks for using Campus Presence.' });
+    },
+    onError: (e) => toast.error('Could not delete your account', { description: errorMessage(e) }),
+  });
+  const p = ctx?.profile;
+  const linked = !!ctx?.linked_faculty_id;
+  return (
+    <Card className="mt-6 border-st-unavailable/30 p-6">
+      <h2 className="text-[16px] font-semibold text-st-unavailable">Delete account</h2>
+      <p className="mt-1 text-[13.5px] text-ink-2">Permanently delete your Campus Presence account and everything that belongs to it. This cannot be undone.</p>
+      <Button variant="danger" className="mt-4" onClick={() => setOpen(true)}><Trash2 className="h-4 w-4" /> Delete my account</Button>
+      <Modal open={open} onOpenChange={(o) => !del.isPending && setOpen(o)} title="Are you sure you want to delete your account?">
+        <div className="flex gap-3 rounded-xl bg-red-50 p-4 text-[13.5px] text-ink-2">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-st-unavailable" />
+          <div>
+            <p>The account <strong>{p?.identifier}</strong>{p?.full_name ? <> ({p.full_name})</> : null} will be deleted permanently. You will be signed out and will not be able to sign in with it again.</p>
+            <ul className="mt-2 list-disc space-y-0.5 pl-5">
+              <li>Your bookmarks, alerts, notifications and settings are removed.</li>
+              {linked && <li>Your Cabin Directory profile is unlinked (the public profile itself stays) and your calendar events are deleted.</li>}
+              {ctx?.assigned_faculty_ids?.length ? <li>You stop managing the officials on your list.</li> : null}
+            </ul>
+          </div>
+        </div>
+        <div className="mt-6 flex justify-end gap-2">
+          <Button variant="secondary" disabled={del.isPending} onClick={() => setOpen(false)}>No, keep my account</Button>
+          <Button variant="danger" loading={del.isPending} onClick={() => del.mutate()}><Trash2 className="h-4 w-4" /> Yes, delete my account</Button>
+        </div>
+      </Modal>
+    </Card>
+  );
+}
+
 export function ProfilePage() {
   const { ctx, refreshContext } = useAuth();
   const p = ctx?.profile;
@@ -172,6 +219,7 @@ export function ProfilePage() {
           <Button type="submit" loading={formState.isSubmitting}>Save changes</Button>
         </form>
       </Card>
+      <DeleteAccountCard />
     </div>
   );
 }
