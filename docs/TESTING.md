@@ -23,3 +23,4 @@
 | Faculty photos via `/_vercel/image` | load (optimised from aec.edu.in) |
 
 Screenshots exposed one layout bug, now fixed: dashboard cards overflowed horizontally on 390 px phones (grid items lacked `min-width: 0`).
+| `/api/chat` open-ended question | **generative mode reaches the AI Gateway, which currently refuses with `customer_verification_required`** (the Vercel account must add a card to use free AI credit). The endpoint now returns a helpful fallback message instead of an empty reply. |
