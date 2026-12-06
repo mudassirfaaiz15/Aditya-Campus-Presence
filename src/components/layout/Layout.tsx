@@ -5,7 +5,7 @@ import { DropdownMenu } from 'radix-ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bell, BookMarked, Bot, ChevronDown, ClipboardCheck, FileBarChart, HelpCircle, LayoutDashboard, LogOut, Menu, Search, Settings, Shield,
-  UserCircle2, UserCog, Users, X, Activity, Wifi, WifiOff, RefreshCw,
+  UserCircle2, UserCog, X, Activity, Wifi, WifiOff, RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -15,14 +15,15 @@ import { StatusDot } from '@/components/ui';
 import { Avatar } from '@/components/faculty/FacultyParts';
 import { useFacultyMap, useLiveStatusChannel, usePublishStatus, type LiveState } from '@/features/faculty/api';
 import { AskCampusWidget } from '@/components/ai/AskCampus';
+import { BrandMark } from './BrandMark';
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="Campus Presence home">
-      <img src="/favicon.svg" alt="" width={34} height={34} className="rounded-lg" />
-      <span className="leading-tight">
-        <span className={cn('block text-[16px] font-bold tracking-tight', light ? 'text-white' : 'text-navy')}>Campus Presence</span>
-        <span className={cn('block text-[10.5px] font-medium uppercase tracking-[0.14em]', light ? 'text-gold' : 'text-orange')}>Aditya University</span>
+    <Link to="/" className="group flex items-center gap-3" aria-label="Campus Presence home">
+      <BrandMark size={38} light={light} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
+      <span className={cn('border-l pl-3 leading-none', light ? 'border-white/25' : 'border-line', compact && 'hidden sm:block')}>
+        <span className={cn('block whitespace-nowrap font-display text-[17px] font-semibold tracking-[-0.01em] sm:text-[18px]', light ? 'text-white' : 'text-navy')}>Campus Presence</span>
+        <span className="mt-1 block whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.2em] text-gold sm:text-[9.5px]">Aditya University</span>
       </span>
     </Link>
   );
@@ -30,15 +31,21 @@ export function Logo({ light = false }: { light?: boolean }) {
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-navy text-white/70">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-[12.5px] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p>Campus Presence — Real-Time Campus Presence Intelligence System · Final-year B.Tech IT project, Aditya University, Surampalem. An academic project; not an official university service.</p>
-        <nav className="flex gap-4"><Link to="/help" className="hover:text-white">Help</Link><a href="https://github.com/mudassirfaaiz15/Aditya-Campus-Presence" className="hover:text-white" target="_blank" rel="noreferrer">GitHub</a></nav>
+    <footer className="mt-auto bg-navy text-white/65">
+      <div className="h-[3px] bg-gradient-to-r from-gold/0 via-gold to-gold/0" />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-[13px] sm:px-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+        <div>
+          <Logo light />
+          <p className="mt-3 max-w-md leading-relaxed">Real-time faculty availability, placement attendance and campus answers. A final-year B.Tech IT project at Aditya University, Surampalem — not an official university service.</p>
+        </div>
+        <nav className="flex flex-wrap gap-x-6 gap-y-2 md:justify-end" aria-label="Footer">
+          <Link to="/help" className="transition hover:text-white">Help Center</Link>
+          <Link to="/login" className="transition hover:text-white">Sign in</Link>
+          <a href="https://github.com/mudassirfaaiz15/Aditya-Campus-Presence" className="transition hover:text-white" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-[13px] font-semibold tracking-wide sm:px-6">
-          <span className="bg-gradient-to-r from-[#e9cf7a] via-gold to-[#b8922a] bg-clip-text text-transparent">Made by Mudassir Faaiz &amp; Team</span>
-        </p>
+        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-[13px] font-semibold tracking-wide text-gold sm:px-6">Made by Mudassir Faaiz &amp; Team</p>
       </div>
     </footer>
   );
@@ -47,13 +54,13 @@ export function Footer() {
 export function PublicLayout({ children }: { children?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6">
           <Logo />
-          <nav className="flex items-center gap-2">
-            <Link to="/help" className="hidden rounded-lg px-3 py-2 text-[14px] font-medium text-ink-2 hover:text-brand sm:block">How it works</Link>
-            <Link to="/login" className="rounded-lg px-3 py-2 text-[14px] font-semibold text-brand hover:bg-sky">Sign in</Link>
-            <Link to="/register" className="rounded-lg bg-brand px-4 py-2 text-[14px] font-semibold text-white hover:bg-brand-deep">Create account</Link>
+          <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
+            <Link to="/help" className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-ink-2 transition hover:text-brand sm:block">How it works</Link>
+            <Link to="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold text-navy transition hover:bg-subtle sm:px-4">Sign in</Link>
+            <Link to="/register" className="hidden whitespace-nowrap rounded-full bg-navy px-5 py-2.5 sm:inline-flex text-[14px] font-semibold text-white shadow-sm transition hover:bg-brand">Create account</Link>
           </nav>
         </div>
       </header>
@@ -116,7 +123,7 @@ function NotificationBell() {
         qc.invalidateQueries({ queryKey: ['notifications'] });
         const n = p.new as { title: string; body: string | null };
         import('sonner').then(({ toast }) => toast(n.title, { description: n.body ?? undefined, icon: <Bell className="h-4 w-4 text-brand" /> }));
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) new Notification(n.title, { body: n.body ?? undefined, icon: '/favicon.svg' });
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) new Notification(n.title, { body: n.body ?? undefined, icon: '/logo.svg' });
       })
       .subscribe();
     return () => { supabase.removeChannel(ch); };
@@ -206,8 +213,8 @@ export function AppLayout() {
     <nav className="flex flex-col gap-0.5" aria-label="Main">
       {nav.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.to === '/dashboard'}
-          className={({ isActive }) => cn('flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition', isActive ? 'bg-brand text-white shadow-sm' : 'text-ink-2 hover:bg-white hover:text-brand')}>
-          <n.icon className="h-[18px] w-[18px]" /> {n.label}
+          className={({ isActive }) => cn('relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors', isActive ? 'bg-navy text-white shadow-sm before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-gold' : 'text-ink-2 hover:bg-subtle hover:text-navy')}>
+          <n.icon className="h-[18px] w-[18px] opacity-90" /> {n.label}
         </NavLink>
       ))}
     </nav>
@@ -216,11 +223,10 @@ export function AppLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Skip to content</a>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
-        <div className="h-[3px] bg-gradient-to-r from-brand via-brand-deep to-orange" />
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <button className="rounded-lg p-2 text-ink-2 hover:bg-subtle lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu className="h-5 w-5" /></button>
-          <Logo />
+          <Logo compact />
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <LiveIndicator state={live} />
             <Link to="/directory" className="rounded-lg p-2 text-ink-2 hover:bg-subtle hover:text-brand" aria-label="Search faculty"><Search className="h-5 w-5" /></Link>
@@ -230,19 +236,15 @@ export function AppLayout() {
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-[1440px] flex-1">
-        <aside className="sticky top-[67px] hidden h-[calc(100dvh-67px)] w-64 shrink-0 overflow-y-auto border-r border-line bg-canvas p-4 lg:block">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-64px)] w-60 shrink-0 overflow-y-auto border-r border-line bg-white px-3 py-5 lg:block">
+          <p className="mb-2 px-3 text-[10.5px] font-bold uppercase tracking-[0.18em] text-muted">Menu</p>
           {links}
-          <div className="mt-6 rounded-xl bg-gradient-to-br from-navy to-brand-deep p-4 text-white">
-            <Users className="h-5 w-5 text-gold" />
-            <p className="mt-2 text-[13px] font-semibold">Daily reset at 5:00 PM IST</p>
-            <p className="mt-1 text-[12px] text-white/70">Statuses return to Unconfirmed every evening (Mon–Sat) so nothing stale misleads students.</p>
-          </div>
         </aside>
         <AnimatePresence>
           {mobileOpen && (
             <>
               <motion.div className="fixed inset-0 z-50 bg-navy/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
-              <motion.aside className="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto bg-canvas p-4 shadow-2xl lg:hidden" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
+              <motion.aside className="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto bg-white p-4 shadow-2xl lg:hidden" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
                 <div className="mb-4 flex items-center justify-between"><Logo /><button onClick={() => setMobileOpen(false)} className="rounded-lg p-2 hover:bg-subtle" aria-label="Close navigation"><X className="h-5 w-5" /></button></div>
                 {links}
               </motion.aside>

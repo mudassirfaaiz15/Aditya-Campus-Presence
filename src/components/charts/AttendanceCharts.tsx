@@ -5,7 +5,7 @@ import { pct } from '@/lib/utils';
 export interface SessionSummary { session_id: string; program_id: string; session_date: string; label: string; expected: number; present: number; absent: number; unmarked: number }
 interface Program { id: string; title: string }
 
-const C = { present: '#16A34A', absent: '#DC2626', unmarked: '#94A3B8', brand: '#03519B', orange: '#F47025' };
+const C = { present: '#16A34A', absent: '#DC2626', unmarked: '#94A3B8', brand: '#12579E', orange: '#EE6A43' };
 const tip = { contentStyle: { borderRadius: 10, border: '1px solid #E2E8F0', fontFamily: 'Poppins', fontSize: 12 } };
 
 export function DistributionDonut({ present, absent, unmarked }: { present: number; absent: number; unmarked: number }) {
@@ -81,7 +81,7 @@ export function MorningEvening({ sessions }: { sessions: SessionSummary[] }) {
           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
           <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
           <Tooltip {...tip} />
-          <Bar dataKey="attendance" name="Attendance %" radius={[6, 6, 0, 0]}>{groups.map((g, i) => <Cell key={g.name} fill={[C.brand, C.orange, '#003366'][i]} />)}</Bar>
+          <Bar dataKey="attendance" name="Attendance %" radius={[6, 6, 0, 0]}>{groups.map((g, i) => <Cell key={g.name} fill={[C.brand, C.orange, '#0B2343'][i]} />)}</Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

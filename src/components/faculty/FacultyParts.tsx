@@ -18,7 +18,7 @@ export function Avatar({ name, src, size = 48, status, className }: { name: stri
         <img src={url} alt="" width={size} height={size} loading="lazy" decoding="async" onError={() => setFailed(true)}
           className="h-full w-full rounded-full bg-subtle object-cover object-top" />
       ) : (
-        <span className="grid h-full w-full place-items-center rounded-full bg-gradient-to-br from-brand to-brand-deep font-semibold text-white" style={{ fontSize: size * 0.36 }} aria-hidden>
+        <span className="grid h-full w-full place-items-center rounded-full bg-gradient-to-br from-navy to-brand-deep font-semibold text-white" style={{ fontSize: size * 0.36 }} aria-hidden>
           {initials(name)}
         </span>
       )}

@@ -8,10 +8,10 @@ import { STATUS_META, ATTENDANCE_META, type EffectiveStatus } from '@/lib/status
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-brand text-white hover:bg-brand-deep shadow-sm',
-  secondary: 'bg-white text-ink border border-line hover:border-brand/40 hover:text-brand',
+  secondary: 'bg-white text-ink border border-line hover:border-navy/30 hover:text-navy',
   ghost: 'text-ink-2 hover:bg-subtle hover:text-ink',
   danger: 'bg-st-unavailable text-white hover:bg-red-700',
-  gold: 'bg-gold text-navy hover:brightness-105 shadow-sm',
+  gold: 'bg-gold text-navy hover:bg-[#d2a84a] shadow-sm',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -87,15 +87,15 @@ export function Card({ className, children }: { className?: string; children: Re
   return <div className={cn('card', className)}>{children}</div>;
 }
 
-export function StatCard({ label, value, hint, icon, accent = '#03519B' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
+export function StatCard({ label, value, hint, icon, accent = '#12579E' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
   return (
-    <div className="card relative overflow-hidden p-4 sm:p-5">
-      <div className="absolute inset-x-0 top-0 h-[3px]" style={{ background: accent }} />
+    <div className="card relative h-full overflow-hidden p-4 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)] sm:p-5">
+      <div className="absolute inset-y-4 left-0 w-[3px] rounded-r-full" style={{ background: accent }} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-muted">{label}</p>
-          <p className="mt-1 text-[26px] font-bold leading-tight text-ink tabular-nums">{value}</p>
-          {hint && <p className="mt-1 text-[12px] text-muted">{hint}</p>}
+          <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
+          <p className="mt-1.5 font-display text-[30px] font-semibold leading-none text-navy tabular-nums">{value}</p>
+          {hint && <p className="mt-2 text-[12px] text-muted">{hint}</p>}
         </div>
         {icon && <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: accent + '14', color: accent }}>{icon}</div>}
       </div>
@@ -137,9 +137,9 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        {eyebrow && <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-orange">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
         <h1 className="page-title">{title}</h1>
-        {description && <p className="mt-1 text-[14px] text-muted">{description}</p>}
+        {description && <p className="mt-1.5 text-[14px] text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

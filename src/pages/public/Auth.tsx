@@ -102,17 +102,29 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   });
 
   return (
-    <div className="relative bg-gradient-to-b from-sky to-canvas px-4 py-10 sm:py-16">
-      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="mx-auto max-w-lg">
-        <div className="card p-6 sm:p-8">
-          <h1 className="text-[26px] font-bold">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
-          <p className="mt-1 text-[14px] text-muted">{isRegister ? 'No activation code needed — you enter the portal right after registering.' : 'Sign in with your roll number or employee ID.'}</p>
+    <div className="grid min-h-[calc(100dvh-72px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <aside className="relative isolate hidden overflow-hidden bg-navy lg:block">
+        <img src="/images/campus-gate.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/75 to-navy/35" />
+        <div className="flex h-full flex-col justify-end p-12 text-white">
+          <span className="gold-rule" />
+          <p className="mt-6 max-w-md font-display text-[34px] font-semibold leading-[1.15]">Know who’s in, <span className="italic text-gold">before you walk over.</span></p>
+          <p className="mt-4 max-w-md text-[15px] text-white/75">Live availability for faculty and university officials, and placement attendance in one place.</p>
+          <p className="mt-10 text-[12px] text-white/50">Aditya University, Surampalem · Academic project</p>
+        </div>
+      </aside>
+      <div className="flex items-start justify-center bg-canvas px-4 py-10 sm:py-14 lg:items-center">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-[460px]">
+        <div>
+          <p className="eyebrow">{isRegister ? 'Get started' : 'Sign in'}</p>
+          <h1 className="mt-2 font-display text-[32px] font-semibold leading-tight">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
+          <p className="mt-2 text-[14.5px] text-muted">{isRegister ? 'No activation code needed — you enter the portal right after registering.' : 'Sign in with your roll number or employee ID.'}</p>
 
           <div className="mt-6 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Account category">
             {CATEGORIES.map((c) => (
               <button key={c.id} type="button" role="radio" aria-checked={kind === c.id} onClick={() => setKind(c.id)}
-                className={cn('relative rounded-xl border p-3 text-left transition', kind === c.id ? 'border-brand bg-sky ring-2 ring-brand/15' : 'border-line bg-white hover:border-brand/40')}>
-                <c.icon className={cn('h-5 w-5', kind === c.id ? 'text-brand' : 'text-muted')} />
+                className={cn('relative rounded-xl border p-3 text-left transition-all duration-200', kind === c.id ? 'border-navy bg-white shadow-[0_6px_18px_-10px_rgb(11_35_67/0.45)] ring-1 ring-navy' : 'border-line bg-white/60 hover:border-navy/30 hover:bg-white')}>
+                <c.icon className={cn('h-5 w-5', kind === c.id ? 'text-gold' : 'text-muted')} />
                 <p className="mt-1.5 text-[13.5px] font-semibold">{c.label}</p>
                 <p className="hidden text-[11px] leading-tight text-muted sm:block">{c.desc}</p>
               </button>
@@ -126,7 +138,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
               </Field>
             )}
             <Field label={cat.idLabel} htmlFor="identifier" error={formState.errors.identifier?.message}>
-              <input id="identifier" className="input uppercase" placeholder={cat.placeholder} autoComplete="username" autoCapitalize="characters" {...register('identifier')} />
+              <input id="identifier" className="input uppercase placeholder:normal-case" placeholder={cat.placeholder} autoComplete="username" autoCapitalize="characters" {...register('identifier')} />
             </Field>
             {isRegister && kind === 'student' && (
               <div className="grid grid-cols-3 gap-3">
@@ -148,10 +160,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 </Field>
               </>
             )}
-            <Button type="submit" size="lg" className="w-full" loading={formState.isSubmitting}>{isRegister ? 'Create account & continue' : 'Sign in'}</Button>
+            <Button type="submit" size="lg" className="w-full !rounded-full" loading={formState.isSubmitting}>{isRegister ? 'Create account & continue' : 'Sign in'}</Button>
           </form>
 
-          {!isRegister && <p className="mt-4 text-[12.5px] text-muted">Forgot your password? Accounts use roll numbers / employee IDs without email, so ask the Campus Presence administrator to reset it.</p>}
+          {!isRegister && <p className="mt-5 border-t border-line pt-4 text-[12.5px] text-muted">Forgot your password? Accounts use roll numbers / employee IDs without email, so ask the Campus Presence administrator to reset it.</p>}
           <p className="mt-6 text-center text-[14px] text-ink-2">
             {isRegister ? <>Already registered? <Link to="/login" className="font-semibold text-brand hover:underline">Sign in</Link></> : <>New to Campus Presence? <Link to="/register" className="font-semibold text-brand hover:underline">Create an account</Link></>}
           </p>
@@ -162,6 +174,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
           </p>
         )}
       </motion.div>
+      </div>
     </div>
   );
 }

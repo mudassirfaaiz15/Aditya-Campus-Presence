@@ -52,7 +52,7 @@ export function ProgramsList() {
           {list.map((p) => (
             <Link key={p.id} to={`/programs/${p.id}`} className="card group block p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0"><p className="text-[12px] font-semibold uppercase tracking-wide text-orange">{p.organization}</p><h3 className="mt-0.5 text-[16px] font-semibold group-hover:text-brand">{p.title}</h3></div>
+                <div className="min-w-0"><p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-gold">{p.organization}</p><h3 className="mt-0.5 text-[16px] font-semibold group-hover:text-brand">{p.title}</h3></div>
                 <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold capitalize', STATUS_STYLE[p.status])}>{p.status}</span>
               </div>
               {p.description && <p className="mt-2 line-clamp-2 text-[13px] text-ink-2">{p.description}</p>}
@@ -322,9 +322,9 @@ export function ProgramDetail() {
         <Tabs.Content value="overview">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard label="Eligible students" value={p.student_count} icon={<Users className="h-5 w-5" />} />
-            <StatCard label="Sessions" value={p.session_count} accent="#003366" />
+            <StatCard label="Sessions" value={p.session_count} accent="#0B2343" />
             <StatCard label="Overall attendance" value={`${pct(totals.present, totals.expected)}%`} hint="present ÷ expected, all sessions" accent="#16A34A" />
-            <StatCard label="Marking completion" value={`${pct(totals.present + totals.absent, totals.expected)}%`} hint={`${totals.unmarked} unmarked`} accent="#F47025" />
+            <StatCard label="Marking completion" value={`${pct(totals.present + totals.absent, totals.expected)}%`} hint={`${totals.unmarked} unmarked`} accent="#EE6A43" />
           </div>
           {p.description && <Card className="mt-4 p-5 text-[14px] text-ink-2">{p.description}</Card>}
           {!p.student_count && <div className="mt-4"><EmptyState icon={<FileSpreadsheet className="h-6 w-6" />} title="No students uploaded yet" description="Upload the eligible students from an Excel or CSV sheet to start creating sessions." action={<Button onClick={() => setImportOpen(true)}><Upload className="h-4 w-4" /> Import roster</Button>} /></div>}

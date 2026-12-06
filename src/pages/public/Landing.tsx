@@ -1,128 +1,154 @@
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { Activity, BarChart3, Bot, Clock4, ClipboardCheck, FileSpreadsheet, GraduationCap, Radio, ShieldCheck, Smartphone, UserCog, Users } from 'lucide-react';
-import { Button, StatusBadge } from '@/components/ui';
+import { Activity, ArrowRight, Bot, ClipboardCheck, GraduationCap, UserCog, Users } from 'lucide-react';
+import { StatusBadge } from '@/components/ui';
 import type { EffectiveStatus } from '@/lib/status';
-import type { ReactNode } from 'react';
 
-const reveal = { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const } };
+const ease = [0.22, 1, 0.36, 1] as const;
+const reveal = { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-60px' }, transition: { duration: 0.6, ease } };
 
-function PreviewCard({ name, role, status, time }: { name: string; role: string; status: EffectiveStatus; time: string }) {
+function PreviewRow({ name, role, status, time }: { name: string; role: string; status: EffectiveStatus; time: string }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-white/60 bg-white/95 p-3 shadow-lg">
-      <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-deep text-[13px] font-semibold text-white">{name.split(' ').slice(-2).map((w) => w[0]).join('')}</span>
-      <div className="min-w-0 flex-1"><p className="truncate text-[13px] font-semibold text-ink">{name}</p><p className="truncate text-[11.5px] text-muted">{role}</p></div>
+    <div className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_1px_2px_rgb(11_35_67/0.06)]">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy text-[12.5px] font-semibold text-white">{name.split(' ').slice(-2).map((w) => w[0]).join('')}</span>
+      <div className="min-w-0 flex-1"><p className="truncate text-[13.5px] font-semibold text-ink">{name}</p><p className="truncate text-[11.5px] text-muted">{role}</p></div>
       <div className="text-right"><StatusBadge status={status} /><p className="mt-1 text-[10.5px] text-muted">{time}</p></div>
     </div>
   );
 }
 
-function Feature({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <motion.div {...reveal} className="card p-6">
-      <div className="grid h-11 w-11 place-items-center rounded-xl bg-sky text-brand">{icon}</div>
-      <h3 className="mt-4 text-[17px] font-semibold">{title}</h3>
-      <p className="mt-1.5 text-[14px] text-ink-2">{children}</p>
-    </motion.div>
-  );
-}
+const STATS = [
+  { value: '455', label: 'Faculty & official profiles' },
+  { value: 'Live', label: 'Status pushed to every screen' },
+  { value: '5 PM', label: 'Automatic daily reset (IST)' },
+  { value: '3', label: 'Sign-in roles, no approvals' },
+];
+
+const ROLES = [
+  { icon: GraduationCap, who: 'Students', text: 'Search any faculty member or official, see whether they are in their cabin right now, and get notified when they become available.' },
+  { icon: Users, who: 'Officials', text: 'Set your availability once from the avatar menu. Everyone sees the same status instantly, and it resets itself every evening.' },
+  { icon: UserCog, who: 'Operators', text: 'Personal assistants update the officials assigned to them, so the Vice-Chancellor’s or Dean’s status is always current.' },
+];
 
 export default function Landing() {
   return (
     <div>
-      <section className="relative overflow-hidden bg-navy text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(3,81,155,0.85),transparent_60%),radial-gradient(ellipse_at_bottom_left,rgba(244,112,37,0.18),transparent_55%)]" />
-        <svg className="absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden><defs><pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="white" /></pattern></defs><rect width="100%" height="100%" fill="url(#g)" /></svg>
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.1fr_1fr]">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[12px] font-medium text-gold">
-              <Radio className="h-3.5 w-3.5" /> Real-Time Campus Presence Intelligence System
+      {/* Hero — campus photograph under a navy wash */}
+      <section className="relative isolate overflow-hidden bg-navy text-white">
+        <img src="/images/campus-gate.webp" alt="" className="absolute inset-0 -z-20 h-full w-full scale-105 object-cover object-center" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(11,35,67,0.96)_0%,rgba(11,35,67,0.88)_45%,rgba(11,35,67,0.55)_100%)]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-28 pt-16 sm:px-6 md:pt-24 lg:grid-cols-[1.15fr_1fr]">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }}>
+            <p className="eyebrow">Real-time campus presence</p>
+            <h1 className="mt-4 font-display text-[40px] font-semibold leading-[1.06] tracking-[-0.02em] text-white sm:text-[56px]">
+              Know who’s available.<br /><span className="italic text-gold">Connect smarter.</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-[16.5px] leading-relaxed text-white/80">
+              Live cabin availability for faculty and university officials, placement attendance that starts from your Excel sheet, and answers about campus in one place.
             </p>
-            <h1 className="mt-5 text-[36px] font-bold leading-[1.1] text-white sm:text-[46px]">Know Who's Available.<br /><span className="text-gold">Connect Smarter.</span></h1>
-            <p className="mt-5 max-w-xl text-[16px] text-white/80">A unified real-time campus platform that connects students, faculty, and university officials while simplifying placement attendance management.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/login"><Button size="lg" variant="gold">Sign In</Button></Link>
-              <Link to="/register"><Button size="lg" className="!bg-white !text-brand hover:!bg-sky">Create Account</Button></Link>
-              <a href="#features"><Button size="lg" variant="ghost" className="!text-white hover:!bg-white/10">Explore Features</Button></a>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link to="/login" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-[15px] font-semibold text-navy shadow-lg shadow-black/20 transition hover:bg-[#d2a84a]">
+                Sign in <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/register" className="rounded-full border border-white/30 px-6 py-3 text-[15px] font-semibold text-white transition hover:border-white hover:bg-white/10">
+                Create account
+              </Link>
             </div>
-            <p className="mt-6 text-[12px] text-white/55">Final-year B.Tech IT project · Aditya University, Surampalem · Not an official university service.</p>
           </motion.div>
-          <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.15 }} className="relative">
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-              <div className="mb-3 flex items-center justify-between text-[12px] text-white/70"><span className="font-semibold text-white">Cabin Directory</span><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 animate-pulse rounded-full bg-st-available" />Live</span></div>
-              <div className="space-y-2.5">
-                <PreviewCard name="Dr. Ananya Rao" role="Professor & Head (Demo)" status="available" time="Updated just now" />
-                <PreviewCard name="Dr. Kiran Varma" role="Associate Professor (Demo)" status="in_meeting" time="Updated 12 min ago" />
-                <PreviewCard name="Dr. Meera Iyer" role="Dean - T&P (Demo)" status="at_lunch" time="Back by 2:00 PM" />
-                <PreviewCard name="Dr. Farhan Ali" role="Assistant Professor (Demo)" status="unconfirmed" time="Not confirmed today" />
-              </div>
-              <p className="mt-3 text-center text-[11px] text-white/50">Illustrative preview with fictional demo profiles</p>
+
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.15, ease }}
+            className="rounded-2xl border border-white/15 bg-white/10 p-3 shadow-2xl backdrop-blur-md sm:p-4">
+            <div className="mb-3 flex items-center justify-between px-1 text-[12px] text-white/75">
+              <span className="font-semibold text-white">Cabin Directory</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 animate-pulse rounded-full bg-st-available" />Live</span>
             </div>
+            <div className="space-y-2">
+              <PreviewRow name="Dr. Ananya Rao" role="Professor & Head (Demo)" status="available" time="Updated just now" />
+              <PreviewRow name="Dr. Kiran Varma" role="Associate Professor (Demo)" status="in_meeting" time="12 min ago" />
+              <PreviewRow name="Dr. Meera Iyer" role="Dean – T&P (Demo)" status="at_lunch" time="Back by 2:00 PM" />
+            </div>
+            <p className="mt-3 text-center text-[11px] text-white/55">Illustrative preview · fictional demo profiles</p>
           </motion.div>
         </div>
       </section>
 
-      <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
-        <motion.div {...reveal} className="max-w-2xl">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-orange">Two modules · one platform</p>
-          <h2 className="mt-2 text-[28px] font-bold sm:text-[32px]">Built for how Aditya University actually works</h2>
+      {/* Stats strip overlapping the hero */}
+      <section className="relative z-10 mx-auto -mt-14 max-w-6xl px-4 sm:px-6">
+        <motion.div {...reveal} className="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-white shadow-[0_18px_40px_-20px_rgb(11_35_67/0.35)] md:grid-cols-4">
+          {STATS.map((s, i) => (
+            <div key={s.label} className={`px-6 py-6 ${i % 2 ? 'border-l border-line' : ''} ${i > 1 ? 'border-t border-line md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}>
+              <p className="font-display text-[30px] font-semibold leading-none text-navy">{s.value}</p>
+              <p className="mt-2 text-[13px] text-muted">{s.label}</p>
+            </div>
+          ))}
         </motion.div>
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <motion.div {...reveal} className="card overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-brand to-brand-deep" />
-            <div className="p-6 sm:p-8">
-              <Activity className="h-8 w-8 text-brand" />
-              <h3 className="mt-4 text-[22px] font-bold">Live Faculty Availability</h3>
-              <p className="mt-2 text-[15px] text-ink-2">Check whether a faculty member, HoD, Dean, Registrar or the Vice-Chancellor is in their cabin before you walk across campus. Officials and their assistants publish status in one tap; everyone sees it instantly.</p>
-              <ul className="mt-4 grid gap-2 text-[14px] text-ink-2 sm:grid-cols-2">
-                {['455+ faculty & officials from public university pages', 'Teams-style presence indicators', 'Automatic reset at 5:00 PM IST', 'Bookmarks & “notify me when available”'].map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />{t}</li>)}
-              </ul>
-            </div>
-          </motion.div>
-          <motion.div {...reveal} className="card overflow-hidden">
-            <div className="h-1.5 bg-gradient-to-r from-orange to-gold" />
-            <div className="p-6 sm:p-8">
-              <ClipboardCheck className="h-8 w-8 text-orange" />
-              <h3 className="mt-4 text-[22px] font-bold">Smart Placement Attendance</h3>
-              <p className="mt-2 text-[15px] text-ink-2">Create placement programs for any company, upload eligible students from Excel or CSV, run independent Morning and Evening sessions, mark attendance in bulk and reach absent students' proctors in a tap.</p>
-              <ul className="mt-4 grid gap-2 text-[14px] text-ink-2 sm:grid-cols-2">
-                {['Excel/CSV import with smart column mapping', 'Historical roster snapshots per session', 'Live attendance analytics', 'CSV & Excel reports'].map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />{t}</li>)}
-              </ul>
-            </div>
-          </motion.div>
-        </div>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          <Feature icon={<Radio className="h-5 w-5" />} title="Real-time campus updates">One canonical status per official, pushed live to every open directory — no refresh, no private previews.</Feature>
-          <Feature icon={<Bot className="h-5 w-5" />} title="Ask Campus AI">Ask “Is the Registrar available?” and get answers grounded in the live database, respecting your role.</Feature>
-          <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Role-based dashboards">Students, operators, officials and placement faculty each see exactly what they need — enforced in PostgreSQL.</Feature>
-          <Feature icon={<Smartphone className="h-5 w-5" />} title="Mobile-first">Designed for students walking around campus, installable as an app on your phone.</Feature>
-          <Feature icon={<BarChart3 className="h-5 w-5" />} title="Attendance analytics">Attendance and completion rates, department breakdowns and Morning vs Evening comparisons.</Feature>
-          <Feature icon={<FileSpreadsheet className="h-5 w-5" />} title="Works with your sheets">Upload the university's existing Excel rosters; leading zeros and roll numbers are preserved.</Feature>
-        </div>
       </section>
 
-      <section className="bg-white py-16 md:py-20">
+      {/* Two modules */}
+      <section id="features" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-24">
+        <motion.div {...reveal} className="max-w-2xl">
+          <p className="eyebrow">What it does</p>
+          <h2 className="mt-3 font-display text-[32px] font-semibold leading-tight sm:text-[40px]">Two everyday problems, solved in real time</h2>
+        </motion.div>
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          {[
+            { icon: Activity, tone: 'text-brand bg-sky', title: 'Live faculty availability', body: 'Check whether a professor, HoD, Dean, the Registrar or the Vice-Chancellor is in their cabin before walking across campus. One status per person, updated by them or their assistant, seen by everyone at once.', points: ['Available, In a meeting, At lunch, On leave', 'Bookmarks and “notify me when available”', 'Typo-tolerant search across departments'] },
+            { icon: ClipboardCheck, tone: 'text-[#9a6f16] bg-gold-soft', title: 'Placement attendance', body: 'Create a program for any recruiter, import the eligible students from Excel or CSV, run Morning and Evening sessions, and mark attendance individually or in bulk.', points: ['Smart column mapping and validation', 'Department-wise and session analytics', 'CSV and Excel exports for the T&P cell'] },
+          ].map((m) => (
+            <motion.article key={m.title} {...reveal} className="group rounded-2xl border border-line bg-white p-7 transition-shadow duration-300 hover:shadow-[0_18px_40px_-24px_rgb(11_35_67/0.4)] sm:p-9">
+              <span className={`grid h-12 w-12 place-items-center rounded-xl ${m.tone}`}><m.icon className="h-6 w-6" /></span>
+              <h3 className="mt-6 font-display text-[24px] font-semibold">{m.title}</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{m.body}</p>
+              <ul className="mt-6 space-y-2.5 border-t border-line pt-6 text-[14px] text-ink-2">
+                {m.points.map((t) => <li key={t} className="flex items-start gap-3"><span className="mt-[9px] h-[3px] w-4 shrink-0 rounded-full bg-gold" />{t}</li>)}
+              </ul>
+            </motion.article>
+          ))}
+        </div>
+        <motion.div {...reveal} className="mt-6 flex flex-col gap-4 rounded-2xl border border-line bg-white p-7 sm:flex-row sm:items-center sm:p-8">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-navy text-gold"><Bot className="h-6 w-6" /></span>
+          <div className="flex-1">
+            <h3 className="text-[17px] font-bold">Ask Campus</h3>
+            <p className="mt-1 text-[14.5px] text-ink-2">Ask “Is the Registrar available?” or “Who in CSE is available now?” and get an answer from the live data, limited to what your role can see.</p>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* Roles */}
+      <section className="border-y border-line bg-white py-20 md:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <motion.h2 {...reveal} className="text-[28px] font-bold sm:text-[32px]">How it works</motion.h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              { icon: <GraduationCap className="h-6 w-6" />, who: 'Students', steps: ['Register with your roll number', 'Search for a faculty member', 'Check their live availability', 'Visit the right cabin at the right time'] },
-              { icon: <Users className="h-6 w-6" />, who: 'Officials', steps: ['Sign in with your employee ID', 'Set your availability in one tap', 'Manage placement programs if authorised', 'Share real-time information with campus'] },
-              { icon: <UserCog className="h-6 w-6" />, who: 'Operators', steps: ['Sign in with your employee ID', 'View the officials assigned to you', 'Confirm their availability', 'Publish it instantly to everyone'] },
-            ].map((c) => (
-              <motion.div key={c.who} {...reveal} className="rounded-2xl border border-line bg-canvas p-6">
-                <div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-xl bg-brand text-white">{c.icon}</span><h3 className="text-[18px] font-semibold">For {c.who}</h3></div>
-                <ol className="mt-5 space-y-3">
-                  {c.steps.map((s, i) => <li key={s} className="flex gap-3 text-[14px] text-ink-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold/20 text-[12px] font-bold text-navy">{i + 1}</span>{s}</li>)}
-                </ol>
+          <motion.div {...reveal} className="max-w-2xl">
+            <p className="eyebrow">Who it’s for</p>
+            <h2 className="mt-3 font-display text-[32px] font-semibold leading-tight sm:text-[40px]">One platform, three ways in</h2>
+          </motion.div>
+          <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+            {ROLES.map((r, i) => (
+              <motion.div key={r.who} {...reveal} transition={{ ...reveal.transition, delay: i * 0.08 }}>
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-full border border-line text-navy"><r.icon className="h-5 w-5" /></span>
+                  <span className="font-display text-[15px] font-semibold text-gold">0{i + 1}</span>
+                </div>
+                <h3 className="mt-5 text-[19px] font-bold">For {r.who.toLowerCase()}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ink-2">{r.text}</p>
               </motion.div>
             ))}
           </div>
-          <motion.div {...reveal} className="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-brand to-brand-deep p-8 text-white sm:flex-row">
-            <div className="flex items-center gap-3"><Clock4 className="h-8 w-8 text-gold" /><div><p className="text-[18px] font-semibold">Stop walking to empty cabins.</p><p className="text-[14px] text-white/75">Create your account in under a minute — no activation codes, no waiting for approval.</p></div></div>
-            <Link to="/register"><Button variant="gold" size="lg">Get started</Button></Link>
-          </motion.div>
         </div>
+      </section>
+
+      {/* Closing band with campus photograph */}
+      <section className="relative isolate overflow-hidden">
+        <img src="/images/campus-aerial.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full scale-110 object-cover blur-[3px]" />
+        <div className="absolute inset-0 -z-10 bg-navy/85" />
+        <motion.div {...reveal} className="mx-auto flex max-w-5xl flex-col items-center px-4 py-20 text-center sm:px-6">
+          <h2 className="font-display text-[30px] font-semibold leading-tight text-white sm:text-[40px]">Stop walking to empty cabins.</h2>
+          <p className="mt-4 max-w-xl text-[15.5px] text-white/75">Create an account with your roll number or employee ID. No activation codes, no waiting for approval.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-[15px] font-semibold text-navy transition hover:bg-[#d2a84a]">Get started <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/help" className="rounded-full border border-white/30 px-6 py-3 text-[15px] font-semibold text-white transition hover:border-white hover:bg-white/10">How it works</Link>
+          </div>
+          <p className="mt-8 text-[12px] text-white/50">Final-year B.Tech IT project at Aditya University, Surampalem. Not an official university service.</p>
+        </motion.div>
       </section>
     </div>
   );

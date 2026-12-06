@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, BookMarked, Bot, CalendarClock, ClipboardCheck, Crown, Search, UserCheck, Users, UserX, HelpCircle } from 'lucide-react';
-import { Button, Card, PageHeader, StatCard, Spinner, StatusBadge } from '@/components/ui';
+import { Button, Card, StatCard, Spinner, StatusBadge } from '@/components/ui';
 import { Avatar, FacultyDialog } from '@/components/faculty/FacultyParts';
 import { useBookmarks, useDirectory, useRecentlyViewed, type Faculty } from '@/features/faculty/api';
 import { useAuth } from '@/contexts/AuthContext';
@@ -59,7 +59,7 @@ function PlacementOverview() {
       <div className="mb-3 flex items-center justify-between"><h2 className="section-title">Placement overview</h2><Link to="/programs"><Button variant="secondary" size="sm">Manage programs</Button></Link></div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Placement programs" value={data.programs.length} hint={`${active} active`} icon={<ClipboardCheck className="h-5 w-5" />} />
-        <StatCard label="Eligible students" value={students} hint="across your programs" icon={<Users className="h-5 w-5" />} accent="#003366" />
+        <StatCard label="Eligible students" value={students} hint="across your programs" icon={<Users className="h-5 w-5" />} accent="#0B2343" />
         <StatCard label="Today: present" value={sum('present')} hint={`${pct(sum('present'), sum('expected'))}% of ${sum('expected')} expected`} icon={<UserCheck className="h-5 w-5" />} accent="#16A34A" />
         <StatCard label="Today: absent / unmarked" value={`${sum('absent')} / ${sum('unmarked')}`} hint={`${todays.length} session(s) today`} icon={<UserX className="h-5 w-5" />} accent="#DC2626" />
       </div>
@@ -87,13 +87,18 @@ export default function Dashboard() {
 
   return (
     <div>
-      <PageHeader eyebrow={isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student'} title={`${greeting()}${name ? `, ${name}` : ''}`} description="Here's what's happening on campus right now." />
-
-      <form onSubmit={(e) => { e.preventDefault(); navigate(`/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="card mb-6 flex items-center gap-2 p-2 pl-4">
-        <Search className="h-5 w-5 text-muted" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} className="flex-1 bg-transparent py-2 text-[15px] outline-none" placeholder="Search faculty by name, department or designation…" aria-label="Search faculty" />
-        <Button type="submit">Search</Button>
-      </form>
+      <section className="relative isolate mb-6 overflow-hidden rounded-2xl bg-navy px-5 py-7 text-white shadow-[var(--shadow-card)] sm:px-8 sm:py-9">
+        <img src="/images/campus-gate.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(11,35,67,0.95)_0%,rgba(11,35,67,0.85)_55%,rgba(11,35,67,0.55)_100%)]" />
+        <p className="eyebrow">{isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student'}</p>
+        <h1 className="mt-2 font-display text-[28px] font-semibold leading-tight text-white sm:text-[34px]">{`${greeting()}${name ? `, ${name}` : ''}`}</h1>
+        <p className="mt-1.5 text-[14.5px] text-white/75">Here’s what’s happening on campus right now.</p>
+        <form onSubmit={(e) => { e.preventDefault(); navigate(`/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="mt-6 flex max-w-2xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-lg shadow-black/20">
+          <Search className="h-5 w-5 shrink-0 text-muted" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" aria-label="Search faculty" />
+          <Button type="submit" className="!rounded-full">Search</Button>
+        </form>
+      </section>
 
       {(isOfficial && mine) && (
         <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
@@ -117,8 +122,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Link to="/directory"><StatCard label="Faculty directory" value={isPending ? '…' : data?.length ?? 0} hint="profiles" icon={<Search className="h-5 w-5" />} /></Link>
         <Link to="/directory?status=available"><StatCard label="Available now" value={isPending ? '…' : available.length} hint="confirmed today" icon={<Activity className="h-5 w-5" />} accent="#16A34A" /></Link>
-        <Link to="/bookmarks"><StatCard label="My bookmarks" value={bookmarks.size} hint="saved faculty" icon={<BookMarked className="h-5 w-5" />} accent="#D4AF37" /></Link>
-        <Link to="/ask-campus"><StatCard label="Campus assistant" value="Ask" hint="AI-powered answers" icon={<Bot className="h-5 w-5" />} accent="#F47025" /></Link>
+        <Link to="/bookmarks"><StatCard label="My bookmarks" value={bookmarks.size} hint="saved faculty" icon={<BookMarked className="h-5 w-5" />} accent="#BE9337" /></Link>
+        <Link to="/ask-campus"><StatCard label="Campus assistant" value="Ask" hint="AI-powered answers" icon={<Bot className="h-5 w-5" />} accent="#EE6A43" /></Link>
       </div>
 
       {isOperator && (
