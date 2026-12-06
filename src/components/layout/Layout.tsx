@@ -105,7 +105,7 @@ function LiveIndicator({ state }: { state: LiveState }) {
   const Icon = cfg.icon;
   return (
     <span className={cn('hidden items-center gap-1.5 rounded-full bg-subtle px-2.5 py-1 text-[12px] font-medium md:inline-flex', cfg.cls)} role="status" aria-live="polite" title="Realtime connection">
-      <Icon className="h-3.5 w-3.5" /> {cfg.text}
+      {state === 'live' ? <span className="pulse-ring grid h-2 w-2 place-items-center rounded-full bg-st-available text-st-available" /> : <Icon className="h-3.5 w-3.5" />} {cfg.text}
     </span>
   );
 }
@@ -172,7 +172,7 @@ function AvatarMenu() {
           <ChevronDown className="hidden h-4 w-4 text-muted sm:block" />
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
-          <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-[320px] overflow-hidden rounded-2xl border border-line bg-white shadow-2xl">
+          <DropdownMenu.Content align="end" sideOffset={8} className="glass-card z-50 w-[320px] overflow-hidden rounded-2xl data-[state=open]:animate-[rise_0.22s_cubic-bezier(0.22,1,0.36,1)]">
             <div className="flex items-center justify-between bg-canvas px-4 py-2.5">
               <span className="text-[12px] font-semibold text-ink-2">Campus Presence · {roleLabel}</span>
               <DropdownMenu.Item onSelect={async () => { await signOut(); navigate('/login'); }} className="cursor-pointer rounded px-1.5 py-0.5 text-[12.5px] font-medium text-brand outline-none data-[highlighted]:underline">Sign out</DropdownMenu.Item>
@@ -197,7 +197,7 @@ function AvatarMenu() {
                     <ChevronRight className="h-4 w-4 text-muted" />
                   </DropdownMenu.SubTrigger>
                   <DropdownMenu.Portal>
-                    <DropdownMenu.SubContent sideOffset={6} className="z-50 w-56 rounded-xl border border-line bg-white p-1.5 shadow-xl">
+                    <DropdownMenu.SubContent sideOffset={6} className="glass-card z-50 w-56 rounded-xl p-1.5 data-[state=open]:animate-[rise_0.18s_cubic-bezier(0.22,1,0.36,1)]">
                       {PICKER_STATUSES.map((s) => (
                         <DropdownMenu.Item key={s} onSelect={() => publish.mutate({ facultyId: linked.id, status: s, note: linked.status_note ?? undefined })}
                           className={cn(itemCls, cur === s && 'font-semibold')}>
@@ -251,8 +251,18 @@ export function AppLayout() {
     <nav className="flex flex-col gap-0.5" aria-label="Main">
       {nav.map((n) => (
         <NavLink key={n.to} to={n.to} end={n.to === '/dashboard'}
-          className={({ isActive }) => cn('relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors', isActive ? 'bg-navy text-white shadow-sm before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-gold' : 'text-ink-2 hover:bg-subtle hover:text-navy')}>
-          <n.icon className="h-[18px] w-[18px] opacity-90" /> {n.label}
+          className={({ isActive }) => cn('group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-medium transition-colors duration-300', isActive ? 'text-white' : 'text-ink-2 hover:bg-subtle hover:text-navy')}>
+          {({ isActive }) => (
+            <>
+              {isActive && (
+                <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-lg bg-navy shadow-[0_8px_20px_-10px_rgb(11_35_67/0.7),inset_0_1px_0_rgb(255_255_255/0.12)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
+                  <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-gold" />
+                </motion.span>
+              )}
+              <n.icon className="relative h-[18px] w-[18px] opacity-90 transition-transform duration-300 group-hover:scale-110" />
+              <span className="relative">{n.label}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>
@@ -282,7 +292,7 @@ export function AppLayout() {
           {mobileOpen && (
             <>
               <motion.div className="fixed inset-0 z-50 bg-navy/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
-              <motion.aside className="fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto bg-white p-4 shadow-2xl lg:hidden" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
+              <motion.aside className="glass-card fixed inset-y-0 left-0 z-50 w-72 overflow-y-auto !rounded-none p-4 lg:hidden" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}>
                 <div className="mb-4 flex items-center justify-between"><Logo /><button onClick={() => setMobileOpen(false)} className="rounded-lg p-2 hover:bg-subtle" aria-label="Close navigation"><X className="h-5 w-5" /></button></div>
                 {links}
               </motion.aside>

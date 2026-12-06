@@ -39,7 +39,7 @@ Captured from a local production build (same Supabase backend; Ask Campus answer
 - **Placement programs for every official** — any official can open **Placement Programs** and **Reports** from their own dashboard, no administrator grant needed. Each official sees only the programs they own or were added to, so rosters and student contact details stay private. Create programs, import rosters from Excel/CSV (header detection, manual column mapping, validation, duplicate detection, preview), Morning/Evening sessions with roster snapshots, individual & bulk attendance, absent-student details with tap-to-call for authorised staff, analytics (distribution, trend, department-wise, morning vs evening), CSV/Excel exports with formula-injection protection.
 - **Ask Campus AI** — deterministic lookups for common questions plus a tool-calling model for everything else, role-aware and read-only.
 - **Admin console** — users & roles, verified employee registry, operator assignments, placement permissions, faculty data edits, audit log.
-- **Liquid-glass interface** — the top bar turns into a floating frosted-glass pill as you scroll, with glass buttons and panels on the landing, sign-in and registration pages.
+- **Liquid-glass interface & motion** — frosted glass with a specular rim and a light that follows the cursor on the header, buttons, menus, dialogs and the Ask Campus panel; the top bar turns into a floating glass pill as you scroll. Smooth animations: drifting campus photos, staggered hero text, a sliding sidebar highlight, count-up statistics, spring dialogs and hover lifts. Everything respects the system *reduce motion* setting.
 - PWA, responsive, keyboard accessible, reduced-motion aware, print-friendly attendance sheets.
 
 ## Architecture

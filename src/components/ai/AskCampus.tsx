@@ -147,7 +147,7 @@ export function AskCampusWidget() {
         {open && (
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.97 }} transition={{ duration: 0.22 }}
-            className="fixed bottom-20 right-3 z-40 flex h-[min(600px,calc(100dvh-110px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl sm:right-6"
+            className="glass-card fixed bottom-20 right-3 z-40 flex h-[min(600px,calc(100dvh-110px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl sm:right-6"
             role="dialog" aria-label="Ask Campus assistant"
           >
             <div className="flex items-center justify-between bg-gradient-to-r from-navy to-brand px-4 py-3 text-white">
@@ -161,7 +161,7 @@ export function AskCampusWidget() {
       <motion.button
         whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
         onClick={() => setOpen((o) => !o)}
-        className="no-print fixed bottom-4 right-3 z-40 flex items-center gap-2 rounded-full bg-brand px-4 py-3 text-[14px] font-semibold text-white shadow-lg shadow-brand/30 sm:right-6"
+        className="glass-navy glass-sheen no-print fixed bottom-4 right-3 z-40 flex items-center gap-2 rounded-full px-4 py-3 text-[14px] font-semibold text-white sm:right-6"
         aria-expanded={open} aria-label="Open Ask Campus assistant"
       >
         <Bot className="h-5 w-5 text-gold" /> <span className="hidden sm:inline">Ask Campus</span>

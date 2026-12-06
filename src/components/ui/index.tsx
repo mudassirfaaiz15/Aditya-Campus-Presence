@@ -1,17 +1,17 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Dialog as RDialog } from 'radix-ui';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { Loader2, X, Inbox } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { STATUS_META, ATTENDANCE_META, type EffectiveStatus } from '@/lib/status';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold';
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand-deep shadow-sm',
+  primary: 'glass-navy glass-sheen text-white hover:brightness-110',
   secondary: 'bg-white text-ink border border-line hover:border-navy/30 hover:text-navy',
   ghost: 'text-ink-2 hover:bg-subtle hover:text-ink',
   danger: 'bg-st-unavailable text-white hover:bg-red-700',
-  gold: 'bg-gold text-navy hover:bg-[#d2a84a] shadow-sm',
+  gold: 'glass-sheen bg-gold text-navy hover:bg-[#d2a84a] shadow-sm',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -87,17 +87,28 @@ export function Card({ className, children }: { className?: string; children: Re
   return <div className={cn('card', className)}>{children}</div>;
 }
 
+/** Counts up from 0 to `value` when it first appears (instant when reduced motion is on). */
+export function CountUp({ value, duration = 0.9 }: { value: number; duration?: number }) {
+  const mv = useMotionValue(0);
+  const text = useTransform(mv, (v) => Math.round(v).toLocaleString('en-IN'));
+  useEffect(() => {
+    const c = animate(mv, value, { duration, ease: [0.22, 1, 0.36, 1] });
+    return () => c.stop();
+  }, [mv, value, duration]);
+  return <motion.span>{text}</motion.span>;
+}
+
 export function StatCard({ label, value, hint, icon, accent = '#12579E' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
   return (
-    <div className="card relative h-full overflow-hidden p-4 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)] sm:p-5">
+    <div className="card lift group relative h-full overflow-hidden p-4 sm:p-5">
       <div className="absolute inset-y-4 left-0 w-[3px] rounded-r-full" style={{ background: accent }} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
-          <p className="mt-1.5 font-display text-[30px] font-semibold leading-none text-navy tabular-nums">{value}</p>
+          <p className="mt-1.5 font-display text-[30px] font-semibold leading-none text-navy tabular-nums">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
           {hint && <p className="mt-2 text-[12px] text-muted">{hint}</p>}
         </div>
-        {icon && <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: accent + '14', color: accent }}>{icon}</div>}
+        {icon && <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-6 group-hover:scale-110" style={{ background: accent + '14', color: accent }}>{icon}</div>}
       </div>
     </div>
   );
@@ -153,15 +164,15 @@ export function Modal({ open, onOpenChange, title, description, children, wide }
         {open && (
           <RDialog.Portal forceMount>
             <RDialog.Overlay asChild forceMount>
-              <motion.div className="fixed inset-0 z-50 bg-navy/40 backdrop-blur-[2px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
+              <motion.div className="fixed inset-0 z-50 bg-navy/30 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} />
             </RDialog.Overlay>
             <RDialog.Content asChild forceMount>
               <motion.div
-                className={cn('fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100vw-24px)] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6', wide ? 'max-w-3xl' : 'max-w-lg')}
-                initial={{ opacity: 0, scale: 0.96, x: '-50%', y: '-48%' }}
-                animate={{ opacity: 1, scale: 1, x: '-50%', y: '-50%' }}
-                exit={{ opacity: 0, scale: 0.97, x: '-50%', y: '-48%' }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className={cn('glass-card fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100vw-24px)] overflow-y-auto rounded-3xl p-5 sm:p-6', wide ? 'max-w-3xl' : 'max-w-lg')}
+                initial={{ opacity: 0, scale: 0.92, x: '-50%', y: '-46%', filter: 'blur(6px)' }}
+                animate={{ opacity: 1, scale: 1, x: '-50%', y: '-50%', filter: 'blur(0px)' }}
+                exit={{ opacity: 0, scale: 0.96, x: '-50%', y: '-48%', filter: 'blur(4px)' }}
+                transition={{ type: 'spring', damping: 26, stiffness: 320, mass: 0.8 }}
               >
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>

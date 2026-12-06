@@ -89,13 +89,13 @@ export default function Dashboard() {
   return (
     <div>
       <section className="relative isolate mb-6 overflow-hidden rounded-2xl bg-navy px-5 py-7 text-white shadow-[var(--shadow-card)] sm:px-8 sm:py-9">
-        <img src="/images/campus-gate.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]" />
+        <img src="/images/campus-gate.webp" alt="" className="ken-burns absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,35,67,0.9)_0%,rgba(11,35,67,0.6)_50%,rgba(11,35,67,0.15)_100%)]" />
         <p className="eyebrow [text-shadow:0_1px_10px_rgb(11_35_67/0.6)]">{isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student'}</p>
         <h1 className="mt-2 font-display text-[28px] font-semibold leading-tight text-white [text-shadow:0_2px_16px_rgb(11_35_67/0.5)] sm:text-[34px]">{`${greeting()}${name ? `, ${name}` : ''}`}</h1>
-        <form onSubmit={(e) => { e.preventDefault(); navigate(`/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="mt-6 flex max-w-2xl items-center gap-2 rounded-full bg-white p-1.5 pl-5 shadow-lg shadow-black/20">
-          <Search className="h-5 w-5 shrink-0 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" aria-label="Search faculty" />
+        <form onSubmit={(e) => { e.preventDefault(); navigate(`/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="glass-card mt-6 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 transition-shadow focus-within:shadow-[0_0_0_4px_rgb(255_255_255/0.25),0_12px_40px_-10px_rgb(0_0_0/0.4)]">
+          <Search className="h-5 w-5 shrink-0 text-navy/70" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" style={{ color: '#0b2343' }} aria-label="Search faculty" />
           <Button type="submit" className="!rounded-full">Search</Button>
         </form>
       </section>
