@@ -1,12 +1,27 @@
 # Campus Presence — Real-Time Campus Presence Intelligence System
 
-**Live:** __LIVE_URL__
+**Live:** https://aditya-campus-presence-v2.vercel.app
 
 A real-time faculty availability, placement-attendance and campus-assistant platform built as a final-year B.Tech IT project for Aditya University. Students see who is in their cabin right now; officials set their status once and everyone sees the same canonical state instantly; placement faculty run Excel-driven rosters and session attendance with analytics; and **Ask Campus** answers questions from live data.
 
 > Academic project. Not an official Aditya University system. Faculty data comes from the university's public websites; all student data is fictional.
 
-__SCREENSHOTS__
+## Screenshots
+
+Captured from a local production build (same Supabase backend; Ask Campus answered by the live `/api/chat`) using the fictional demo accounts (`scripts/screenshots/capture.mjs`).
+
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/01-landing.png) | ![Sign in with three categories](docs/screenshots/02-login.png) |
+| **Landing** | **Sign in — Student / Operator / Official** |
+| ![Student dashboard](docs/screenshots/03-student-dashboard.png) | ![Cabin directory](docs/screenshots/04-directory.png) |
+| **Student dashboard** | **Cabin directory (455 real profiles)** |
+| ![Ask Campus](docs/screenshots/05-ask-campus.png) | ![Official dashboard](docs/screenshots/06-official-dashboard.png) |
+| **Ask Campus — live lookup** | **Official — set availability** |
+| ![Placement programs](docs/screenshots/07-programs.png) | ![Program analytics](docs/screenshots/08-analytics.png) |
+| **Placement programs** | **Attendance analytics** |
+| ![Session attendance](docs/screenshots/09-attendance.png) | ![Mobile dashboard](docs/screenshots/10-mobile-dashboard.png) |
+| **Session attendance (bulk & individual)** | **Mobile** |
 
 ## Features
 

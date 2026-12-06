@@ -16,7 +16,7 @@ const AttendanceOverviewCharts = lazy(() => import('@/components/charts/Attendan
 
 function MiniList({ title, items, onOpen, empty, action }: { title: string; items: Faculty[]; onOpen: (f: Faculty) => void; empty: string; action?: React.ReactNode }) {
   return (
-    <Card className="p-5">
+    <Card className="min-w-0 p-5">
       <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-semibold">{title}</h2>{action}</div>
       {items.length === 0 ? <p className="py-4 text-[14px] text-muted">{empty}</p> : (
         <ul className="divide-y divide-line">
@@ -96,7 +96,7 @@ export default function Dashboard() {
       </form>
 
       {(isOfficial && mine) && (
-        <div className="mb-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
           <StatusControlCard f={mine} />
           <Card className="p-5">
             <h2 className="text-[16px] font-semibold">Your presence today</h2>
@@ -125,7 +125,7 @@ export default function Dashboard() {
         <div className="mt-6"><MiniList title="My assigned officials" items={assigned} onOpen={setOpen} empty="No officials assigned yet." action={<Link to="/operator" className="text-[13px] font-semibold text-brand">Update →</Link>} /></div>
       )}
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <MiniList title="Available now" items={available.slice(0, 6)} onOpen={setOpen} empty="No one has confirmed Available yet today. Statuses not confirmed show as Unconfirmed." action={<Link to="/directory?status=available" className="text-[13px] font-semibold text-brand">See all →</Link>} />
         <MiniList title="Senior university officials" items={seniors} onOpen={setOpen} empty="—" action={<Crown className="h-4 w-4 text-gold" />} />
         <MiniList title="My bookmarks" items={[...bookmarks].map((id) => byId.get(id)).filter(Boolean).slice(0, 6) as Faculty[]} onOpen={setOpen} empty="Bookmark faculty you visit often to see their live status here." />

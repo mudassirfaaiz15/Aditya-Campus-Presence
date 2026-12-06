@@ -128,7 +128,7 @@ export async function POST(req: Request): Promise<Response> {
   const quick = await deterministic(sb, last.content, ctx);
   if (quick) return textResponse(quick, 'lookup');
 
-  const hasGateway = !!process.env.AI_GATEWAY_API_KEY || !!process.env.VERCEL_OIDC_TOKEN;
+  const hasGateway = !!process.env.AI_GATEWAY_API_KEY || !!process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL === '1';
   if (!hasGateway) {
     return textResponse("I can answer direct questions like “Is Dr. M V Rajesh available?”, “Which IT faculty are available?” or “Who is the Registrar?”. Generative answers aren't configured on this deployment yet.", 'fallback');
   }
