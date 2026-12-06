@@ -105,12 +105,10 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     <div className="grid min-h-[calc(100dvh-72px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <aside className="relative isolate hidden overflow-hidden bg-navy lg:block">
         <img src="/images/campus-gate.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/75 to-navy/35" />
-        <div className="flex h-full flex-col justify-end p-12 text-white">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent" />
+        <div className="flex h-full flex-col justify-end p-12 text-white [text-shadow:0_2px_16px_rgb(11_35_67/0.5)]">
           <span className="gold-rule" />
           <p className="mt-6 max-w-md font-display text-[34px] font-semibold leading-[1.15]">Know who’s in, <span className="italic text-gold">before you walk over.</span></p>
-          <p className="mt-4 max-w-md text-[15px] text-white/75">Live availability for faculty and university officials, and placement attendance in one place.</p>
-          <p className="mt-10 text-[12px] text-white/50">Aditya University, Surampalem · Academic project</p>
         </div>
       </aside>
       <div className="flex items-start justify-center bg-canvas px-4 py-10 sm:py-14 lg:items-center">
@@ -118,7 +116,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <div>
           <p className="eyebrow">{isRegister ? 'Get started' : 'Sign in'}</p>
           <h1 className="mt-2 font-display text-[32px] font-semibold leading-tight">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
-          <p className="mt-2 text-[14.5px] text-muted">{isRegister ? 'No activation code needed — you enter the portal right after registering.' : 'Sign in with your roll number or employee ID.'}</p>
+          <p className="mt-2 text-[14.5px] text-muted">{isRegister ? 'No activation code needed.' : 'Use your roll number or employee ID.'}</p>
 
           <div className="mt-6 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Account category">
             {CATEGORIES.map((c) => (
@@ -163,7 +161,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             <Button type="submit" size="lg" className="w-full !rounded-full" loading={formState.isSubmitting}>{isRegister ? 'Create account & continue' : 'Sign in'}</Button>
           </form>
 
-          {!isRegister && <p className="mt-5 border-t border-line pt-4 text-[12.5px] text-muted">Forgot your password? Accounts use roll numbers / employee IDs without email, so ask the Campus Presence administrator to reset it.</p>}
+          {!isRegister && <p className="mt-5 border-t border-line pt-4 text-[12.5px] text-muted">Forgot your password? Ask the Campus Presence administrator to reset it.</p>}
           <p className="mt-6 text-center text-[14px] text-ink-2">
             {isRegister ? <>Already registered? <Link to="/login" className="font-semibold text-brand hover:underline">Sign in</Link></> : <>New to Campus Presence? <Link to="/register" className="font-semibold text-brand hover:underline">Create an account</Link></>}
           </p>

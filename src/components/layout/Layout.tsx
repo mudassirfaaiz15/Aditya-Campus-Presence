@@ -36,7 +36,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-[13px] sm:px-6 md:grid-cols-[1.4fr_1fr] md:items-center">
         <div>
           <Logo light />
-          <p className="mt-3 max-w-md leading-relaxed">Real-time faculty availability, placement attendance and campus answers. A final-year B.Tech IT project at Aditya University, Surampalem — not an official university service.</p>
+          <p className="mt-3 max-w-md leading-relaxed">An academic project at Aditya University. Not an official university service.</p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 md:justify-end" aria-label="Footer">
           <Link to="/help" className="transition hover:text-white">Help Center</Link>
