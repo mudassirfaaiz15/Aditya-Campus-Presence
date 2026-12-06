@@ -1,0 +1,43 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MotionConfig } from 'motion/react';
+import { Toaster } from 'sonner';
+import App from './App';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { supabaseConfigured } from '@/lib/supabase';
+import './styles/index.css';
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, staleTime: 30_000 } },
+});
+
+function MissingConfig() {
+  return (
+    <div style={{ fontFamily: 'Poppins, sans-serif', maxWidth: 560, margin: '80px auto', padding: 24 }}>
+      <h1 style={{ fontSize: 22, fontWeight: 700 }}>Campus Presence is not configured</h1>
+      <p style={{ marginTop: 8, color: '#41536A' }}>Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> (see <code>.env.example</code>) and rebuild.</p>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    {supabaseConfigured ? (
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig reducedMotion="user">
+          <AuthProvider>
+            <App />
+            <Toaster position="top-center" richColors closeButton toastOptions={{ style: { fontFamily: 'Poppins, sans-serif' } }} />
+          </AuthProvider>
+        </MotionConfig>
+      </QueryClientProvider>
+    ) : (
+      <MissingConfig />
+    )}
+  </StrictMode>,
+);
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => undefined));
+}

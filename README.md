@@ -1,1 +1,124 @@
-# Aditya-Campus-Presence
+# Campus Presence — Real-Time Campus Presence Intelligence System
+
+**Live:** __LIVE_URL__
+
+A real-time faculty availability, placement-attendance and campus-assistant platform built as a final-year B.Tech IT project for Aditya University. Students see who is in their cabin right now; officials set their status once and everyone sees the same canonical state instantly; placement faculty run Excel-driven rosters and session attendance with analytics; and **Ask Campus** answers questions from live data.
+
+> Academic project. Not an official Aditya University system. Faculty data comes from the university's public websites; all student data is fictional.
+
+__SCREENSHOTS__
+
+## Features
+
+- **Three public sign-in categories** — Student (roll number), Operator (employee ID), Official (employee ID). No activation codes, no approval queues. Persistent sessions.
+- **Canonical live status** — Available · Unavailable · In a meeting · On leave · At lunch · Unconfirmed. One database row per faculty member, versioned, broadcast over Supabase Realtime to every signed-in user. Teams-style avatar menu writes the same row.
+- **Automatic 5:00 PM IST reset** (Mon–Sat) and expiry sweep, both server-side with `pg_cron`.
+- **Operators** update only the officials assigned to them.
+- **Faculty directory** of 455 real profiles imported from official public sources, typo-tolerant search, department/status filters, bookmarks, "notify when available", recently viewed, freshness labels.
+- **Placement programs** — create programs, import rosters from Excel/CSV (header detection, manual column mapping, validation, duplicate detection, preview), Morning/Evening sessions with roster snapshots, individual & bulk attendance, absent-student details with tap-to-call for authorised staff, analytics (distribution, trend, department-wise, morning vs evening), CSV/Excel exports with formula-injection protection.
+- **Ask Campus AI** — deterministic lookups for common questions plus a tool-calling model for everything else, role-aware and read-only.
+- **Admin console** — users & roles, verified employee registry, operator assignments, placement permissions, faculty data edits, audit log.
+- PWA, responsive, keyboard accessible, reduced-motion aware, print-friendly attendance sheets.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["React 19 + Vite SPA (Vercel)"]
+    UI[Pages & components] --> RQ[React Query cache]
+    RT[Single realtime channel] --> RQ
+  end
+  subgraph Vercel["Vercel Functions"]
+    CHAT["/api/chat<br/>Ask Campus"]
+  end
+  subgraph Supabase
+    AUTH[Auth]
+    DB[(Postgres + RLS)]
+    RPC[Security-definer RPCs]
+    CRON[pg_cron<br/>5 PM IST reset]
+    REAL[Realtime]
+  end
+  UI -- publishable key + user JWT --> RPC
+  UI --> AUTH
+  RPC --> DB
+  CRON --> DB
+  DB --> REAL --> RT
+  UI -- Bearer JWT --> CHAT
+  CHAT -- user JWT, RLS applies --> DB
+  CHAT --> GW[Vercel AI Gateway]
+```
+
+### Status update flow
+
+```mermaid
+sequenceDiagram
+  participant O as Official (or assigned operator)
+  participant DB as publish_faculty_status()
+  participant R as Supabase Realtime
+  participant S as Every signed-in user
+  O->>DB: set "In a meeting"
+  DB->>DB: authorise (self / operator / admin), bump version, set expiry, write history
+  DB-->>O: confirmed row (toast only after confirmation)
+  DB->>R: row change
+  R->>S: new status (older versions ignored)
+  Note over DB: pg_cron 17:00 IST Mon–Sat → all statuses Unconfirmed
+```
+
+### Data model (core)
+
+```mermaid
+erDiagram
+  faculty_profiles ||--|| faculty_current_status : has
+  faculty_profiles ||--o{ faculty_status_history : logs
+  profiles ||--o| employee_profile_links : "linked to"
+  employee_profile_links }o--|| faculty_profiles : ""
+  profiles ||--o{ operator_assignments : operates
+  placement_programs ||--o{ program_roster_entries : roster
+  placement_programs ||--o{ placement_sessions : sessions
+  placement_sessions ||--o{ session_roster : snapshot
+  session_roster }o--|| program_roster_entries : student
+```
+
+## Tech stack
+
+React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · Radix UI · Motion · TanStack Query · React Hook Form + Zod · Recharts · ExcelJS · PapaParse · Supabase (Postgres, Auth, Realtime, pg_cron) · Vercel Functions · AI SDK 7 + Vercel AI Gateway · Vitest · Playwright.
+
+## Running locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+npm run dev
+```
+
+Database: apply `supabase/migrations/*` in order, then `supabase/seed/demo_seed.sql`. Import faculty with `npm run import:faculty` (needs an admin account). Demo accounts and data: `node scripts/provision-demo/provision.mjs accounts` then `... data` — generated passwords are written only to the gitignored `.demo-credentials.local.json`.
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `VITE_SUPABASE_URL` | browser | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | browser | Supabase publishable (public) key |
+| `AI_GATEWAY_API_KEY` | server only | AI Gateway key (optional on Vercel — OIDC is used automatically) |
+| `AI_MODEL` | server only | Model id, default `openai/gpt-5-mini` |
+
+## Testing
+
+| Command | What it checks |
+|---|---|
+| `npm test` | Unit tests: roster header detection & validation, formula-injection protection, status expiry, 5 PM reset, search ranking, password strength, Ask Campus intent detection & sanitising |
+| `npm run test:db` | Live database: RLS & authorisation (students, officials, operators, placement staff), mandatory officials present exactly once, **cross-account realtime sync**, attendance summaries |
+| `npm run test:e2e` | Playwright smoke tests (set `PLAYWRIGHT_BASE_URL`) |
+| `npm run lint && npm run typecheck && npm run build` | Static checks and production build (also in GitHub Actions) |
+
+Results from the latest run are recorded in [docs/TESTING.md](docs/TESTING.md).
+
+## Documentation
+
+- [Faculty data sources & discrepancies](docs/FACULTY_DATA.md)
+- [Security model](docs/SECURITY.md)
+- [Test results](docs/TESTING.md)
+
+## Team
+
+Final-year B.Tech Information Technology, Aditya University.
+
+Made by Mudassir Faaiz & Team
