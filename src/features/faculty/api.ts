@@ -157,9 +157,9 @@ export function useLiveStatusChannel(): LiveState {
 export function usePublishStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (v: { facultyId: string; status: AvailabilityStatus | null; note?: string; expectedReturn?: string }) => {
+    mutationFn: async (v: { facultyId: string; status: AvailabilityStatus | null; note?: string; expectedReturn?: string; until?: string | null }) => {
       const { data, error } = v.status
-        ? await supabase.rpc('publish_faculty_status', { p_faculty_id: v.facultyId, p_status: v.status, p_note: v.note ?? null, p_expected_return: v.expectedReturn ?? null })
+        ? await supabase.rpc('publish_faculty_status', { p_faculty_id: v.facultyId, p_status: v.status, p_note: v.note ?? null, p_expected_return: v.expectedReturn ?? null, p_until: v.until ?? null })
         : await supabase.rpc('clear_faculty_status', { p_faculty_id: v.facultyId });
       if (error) throw error;
       return data as StatusRow & { effective_status: EffectiveStatus };
@@ -171,6 +171,23 @@ export function usePublishStatus() {
       toast.success(v.status ? 'Availability published to everyone' : 'Status cleared', { description: v.status ? 'Students and staff now see this update live.' : undefined });
     },
     onError: (e) => toast.error('Update failed', { description: errorMessage(e) }),
+  });
+}
+
+/** Status message only (shown next to the current status until it expires). */
+export function useSetStatusNote() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { facultyId: string; note: string | null }) => {
+      const { data, error } = await supabase.rpc('set_faculty_status_note', { p_faculty_id: v.facultyId, p_note: v.note });
+      if (error) throw error;
+      return data as StatusRow;
+    },
+    onSuccess: (row, v) => {
+      applyStatusRow(qc, { ...row, faculty_id: v.facultyId, updated_at: new Date().toISOString() });
+      toast.success(v.note ? 'Status message updated' : 'Status message cleared');
+    },
+    onError: (e) => toast.error('Could not update the message', { description: errorMessage(e) }),
   });
 }
 

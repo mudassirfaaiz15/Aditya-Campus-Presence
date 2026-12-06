@@ -7,6 +7,7 @@ import { Avatar, FacultyDialog } from '@/components/faculty/FacultyParts';
 import { useBookmarks, useDirectory, useRecentlyViewed, type Faculty } from '@/features/faculty/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { TodayAgenda } from '@/components/calendar/PublicEventList';
 import { durationLabel, freshness, greeting, nextDailyReset } from '@/lib/time';
 import { pct } from '@/lib/utils';
 import { StatusControlCard } from './Availability';
@@ -114,6 +115,7 @@ export default function Dashboard() {
           </Card>
         </div>
       )}
+      {isOfficial && <div className="mb-6"><TodayAgenda /></div>}
       {isOfficial && !mine && !isAdmin && (
         <Card className="mb-6 p-5"><p className="text-[14px] text-ink-2"><strong>Your faculty profile isn't linked yet.</strong> You can browse everything now; availability controls appear once your employee identity is verified (one time only).</p></Card>
       )}

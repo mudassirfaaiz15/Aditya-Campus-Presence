@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Bell, BookMarked, Bot, ChevronDown, ClipboardCheck, FileBarChart, HelpCircle, LayoutDashboard, LogOut, Menu, Search, Settings, Shield,
+  Bell, BookMarked, Bot, CalendarDays, Check, ChevronDown, ChevronRight, Clock3, MessageSquareText, RotateCcw, ClipboardCheck, FileBarChart, HelpCircle, LayoutDashboard, LogOut, Menu, Search, Settings, Shield,
   UserCircle2, UserCog, X, Activity, Wifi, WifiOff, RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -16,6 +16,8 @@ import { Avatar } from '@/components/faculty/FacultyParts';
 import { useFacultyMap, useLiveStatusChannel, usePublishStatus, type LiveState } from '@/features/faculty/api';
 import { AskCampusWidget } from '@/components/ai/AskCampus';
 import { BrandMark } from './BrandMark';
+import { DurationDialog, StatusMessageDialog } from '@/components/presence/PresenceDialogs';
+import { formatDateTime, formatTime } from '@/lib/time';
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
@@ -78,6 +80,7 @@ function useNav(): NavItem[] {
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
     { to: '/directory', label: 'Cabin Directory', icon: Search, show: true },
     { to: '/availability', label: 'Update Availability', icon: Activity, show: isOfficial || isAdmin },
+    { to: '/calendar', label: 'Calendar', icon: CalendarDays, show: isOfficial },
     { to: '/operator', label: 'My Assigned Officials', icon: UserCog, show: isOperator },
     { to: '/programs', label: 'Placement Programs', icon: ClipboardCheck, show: !!ctx?.can_manage_placements },
     { to: '/reports', label: 'Reports', icon: FileBarChart, show: !!ctx?.can_manage_placements },
@@ -142,63 +145,93 @@ function NotificationBell() {
   );
 }
 
+const itemCls = 'flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] outline-none data-[highlighted]:bg-subtle';
+
 function AvatarMenu() {
   const { ctx, isOfficial, isAdmin, isOperator, signOut } = useAuth();
   const navigate = useNavigate();
   const facultyMap = useFacultyMap();
   const publish = usePublishStatus();
+  const [dialog, setDialog] = useState<'duration' | 'message' | null>(null);
   const linked = ctx?.linked_faculty_id ? facultyMap.get(ctx.linked_faculty_id) : undefined;
   const p = ctx?.profile;
   if (!p) return <span className="skeleton h-9 w-9 rounded-full" />;
   const roleLabel = isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student';
+  const canPresence = isOfficial && !!linked;
+  const cur = linked?.effective_status ?? 'unconfirmed';
+  const until = linked?.expires_at && cur !== 'unconfirmed' ? linked.expires_at : null;
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger className="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-subtle" aria-label="Open account menu">
-        <Avatar name={p.full_name} src={linked?.photo_url ?? p.avatar_url} size={36} status={isOfficial && linked ? linked.effective_status : null} />
-        <ChevronDown className="hidden h-4 w-4 text-muted sm:block" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-72 rounded-xl border border-line bg-white p-1.5 shadow-xl">
-          <div className="px-3 py-2.5">
-            <p className="truncate text-[14px] font-semibold">{p.full_name}</p>
-            <p className="text-[12px] text-muted">{roleLabel} · {p.account_type === 'student' ? 'Roll No.' : 'Employee ID'} {p.identifier}</p>
-            {isOfficial && linked && (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium" style={{ color: STATUS_META[linked.effective_status].fg }}>
-                <StatusDot status={linked.effective_status} size={8} /> {STATUS_META[linked.effective_status].label}
-              </p>
+    <>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger className="flex items-center gap-2 rounded-full p-0.5 pr-2 hover:bg-subtle" aria-label="Open account menu">
+          <Avatar name={p.full_name} src={linked?.photo_url ?? p.avatar_url} size={36} status={canPresence ? cur : null} />
+          <ChevronDown className="hidden h-4 w-4 text-muted sm:block" />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content align="end" sideOffset={8} className="z-50 w-[320px] overflow-hidden rounded-2xl border border-line bg-white shadow-2xl">
+            <div className="flex items-center justify-between bg-canvas px-4 py-2.5">
+              <span className="text-[12px] font-semibold text-ink-2">Campus Presence · {roleLabel}</span>
+              <DropdownMenu.Item onSelect={async () => { await signOut(); navigate('/login'); }} className="cursor-pointer rounded px-1.5 py-0.5 text-[12.5px] font-medium text-brand outline-none data-[highlighted]:underline">Sign out</DropdownMenu.Item>
+            </div>
+            <div className="flex items-center gap-3 px-4 py-4">
+              <Avatar name={p.full_name} src={linked?.photo_url ?? p.avatar_url} size={56} status={canPresence ? cur : null} />
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-semibold">{p.full_name}</p>
+                <p className="truncate text-[12.5px] text-muted">{p.account_type === 'student' ? 'Roll No.' : 'Employee ID'} {p.identifier}</p>
+                <DropdownMenu.Item onSelect={() => navigate('/profile')} className="mt-0.5 inline-block cursor-pointer text-[12.5px] font-medium text-brand outline-none data-[highlighted]:underline">View profile</DropdownMenu.Item>
+              </div>
+            </div>
+            {canPresence && linked && (
+              <div className="border-t border-line p-1.5">
+                <DropdownMenu.Sub>
+                  <DropdownMenu.SubTrigger className={cn(itemCls, 'cursor-default')}>
+                    <StatusDot status={cur} size={11} />
+                    <span className="flex-1">
+                      <span className="block font-medium">{STATUS_META[cur].label}</span>
+                      {until && <span className="block text-[11.5px] text-muted">Until {new Date(until).getTime() - Date.now() > 86_400_000 ? formatDateTime(until) : formatTime(until)}</span>}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-muted" />
+                  </DropdownMenu.SubTrigger>
+                  <DropdownMenu.Portal>
+                    <DropdownMenu.SubContent sideOffset={6} className="z-50 w-56 rounded-xl border border-line bg-white p-1.5 shadow-xl">
+                      {PICKER_STATUSES.map((s) => (
+                        <DropdownMenu.Item key={s} onSelect={() => publish.mutate({ facultyId: linked.id, status: s, note: linked.status_note ?? undefined })}
+                          className={cn(itemCls, cur === s && 'font-semibold')}>
+                          <StatusDot status={s} size={11} /> <span className="flex-1">{STATUS_META[s].label}</span>
+                          {cur === s && <Check className="h-4 w-4 text-brand" />}
+                        </DropdownMenu.Item>
+                      ))}
+                      <DropdownMenu.Separator className="my-1 h-px bg-line" />
+                      <DropdownMenu.Item onSelect={() => setDialog('duration')} className={itemCls}><Clock3 className="h-4 w-4 text-muted" /> Duration…</DropdownMenu.Item>
+                      <DropdownMenu.Item disabled={cur === 'unconfirmed'} onSelect={() => publish.mutate({ facultyId: linked.id, status: null })} className={cn(itemCls, 'data-[disabled]:opacity-50')}><RotateCcw className="h-4 w-4 text-muted" /> Reset status</DropdownMenu.Item>
+                    </DropdownMenu.SubContent>
+                  </DropdownMenu.Portal>
+                </DropdownMenu.Sub>
+                <DropdownMenu.Item onSelect={() => setDialog('message')} className={itemCls}>
+                  <MessageSquareText className="h-4 w-4 text-muted" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block">Set status message</span>
+                    {linked.status_note && <span className="block truncate text-[11.5px] text-muted">“{linked.status_note}”</span>}
+                  </span>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item onSelect={() => navigate('/calendar')} className={itemCls}><CalendarDays className="h-4 w-4 text-muted" /> My calendar</DropdownMenu.Item>
+              </div>
             )}
-          </div>
-          {isOfficial && linked && (
-            <>
-              <DropdownMenu.Separator className="my-1 h-px bg-line" />
-              <DropdownMenu.Sub>
-                <DropdownMenu.SubTrigger className="flex cursor-default items-center gap-2 rounded-lg px-3 py-2 text-[14px] outline-none data-[highlighted]:bg-subtle">
-                  <Activity className="h-4 w-4 text-muted" /> Set availability
-                </DropdownMenu.SubTrigger>
-                <DropdownMenu.Portal>
-                  <DropdownMenu.SubContent sideOffset={6} className="z-50 w-52 rounded-xl border border-line bg-white p-1.5 shadow-xl">
-                    {PICKER_STATUSES.map((s) => (
-                      <DropdownMenu.Item key={s} onSelect={() => publish.mutate({ facultyId: linked.id, status: s })}
-                        className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] outline-none data-[highlighted]:bg-subtle">
-                        <StatusDot status={s} size={10} /> {STATUS_META[s].label}
-                      </DropdownMenu.Item>
-                    ))}
-                  </DropdownMenu.SubContent>
-                </DropdownMenu.Portal>
-              </DropdownMenu.Sub>
-              <DropdownMenu.Item onSelect={() => publish.mutate({ facultyId: linked.id, status: null })} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-[14px] outline-none data-[highlighted]:bg-subtle">
-                <X className="h-4 w-4 text-muted" /> Clear status
-              </DropdownMenu.Item>
-            </>
-          )}
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item onSelect={() => navigate('/profile')} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-[14px] outline-none data-[highlighted]:bg-subtle"><UserCircle2 className="h-4 w-4 text-muted" /> My Profile</DropdownMenu.Item>
-          <DropdownMenu.Item onSelect={() => navigate('/settings')} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-[14px] outline-none data-[highlighted]:bg-subtle"><Settings className="h-4 w-4 text-muted" /> Settings</DropdownMenu.Item>
-          <DropdownMenu.Separator className="my-1 h-px bg-line" />
-          <DropdownMenu.Item onSelect={async () => { await signOut(); navigate('/login'); }} className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-[14px] text-st-unavailable outline-none data-[highlighted]:bg-red-50"><LogOut className="h-4 w-4" /> Sign out</DropdownMenu.Item>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+            <div className="border-t border-line p-1.5">
+              <DropdownMenu.Item onSelect={() => navigate('/profile')} className={itemCls}><UserCircle2 className="h-4 w-4 text-muted" /> My Profile</DropdownMenu.Item>
+              <DropdownMenu.Item onSelect={() => navigate('/settings')} className={itemCls}><Settings className="h-4 w-4 text-muted" /> Settings</DropdownMenu.Item>
+              <DropdownMenu.Item onSelect={async () => { await signOut(); navigate('/login'); }} className={cn(itemCls, 'text-st-unavailable data-[highlighted]:bg-red-50')}><LogOut className="h-4 w-4" /> Sign out</DropdownMenu.Item>
+            </div>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      {canPresence && linked && (
+        <>
+          <DurationDialog faculty={linked} open={dialog === 'duration'} onOpenChange={(o) => setDialog(o ? 'duration' : null)} />
+          <StatusMessageDialog faculty={linked} open={dialog === 'message'} onOpenChange={(o) => setDialog(o ? 'message' : null)} />
+        </>
+      )}
+    </>
   );
 }
 

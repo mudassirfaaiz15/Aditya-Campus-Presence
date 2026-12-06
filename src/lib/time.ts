@@ -39,3 +39,27 @@ export function greeting(now = new Date()): string {
   const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: CAMPUS_TZ, hour: 'numeric', hour12: false }).format(now));
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
+
+export type DurationPreset = '30m' | '1h' | '2h' | 'today' | 'week' | 'custom';
+export const DURATION_PRESETS: { id: DurationPreset; label: string }[] = [
+  { id: '30m', label: '30 minutes' }, { id: '1h', label: '1 hour' }, { id: '2h', label: '2 hours' },
+  { id: 'today', label: 'Today (until 5:00 PM reset)' }, { id: 'week', label: 'This week' }, { id: 'custom', label: 'Custom…' },
+];
+
+/** ISO end time for a status duration. `null` = server default (today's 5 PM IST reset). */
+export function statusUntil(preset: DurationPreset, custom?: string, from = new Date()): string | null {
+  const plus = (min: number) => new Date(from.getTime() + min * 60_000).toISOString();
+  switch (preset) {
+    case '30m': return plus(30);
+    case '1h': return plus(60);
+    case '2h': return plus(120);
+    case 'today': return null;
+    case 'week': {
+      // Saturday 5:00 PM IST of the current campus week.
+      let c = nextDailyReset(from);
+      while (new Date(c.getTime() + 5.5 * 3600_000).getUTCDay() !== 6) c = new Date(c.getTime() + 86400_000);
+      return c.toISOString();
+    }
+    case 'custom': return custom ? new Date(custom).toISOString() : null;
+  }
+}

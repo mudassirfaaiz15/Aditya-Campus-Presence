@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import { usePublicEvents } from '@/features/calendar/api';
+import { PublicEventList } from '@/components/calendar/PublicEventList';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { Popover } from 'radix-ui';
@@ -6,7 +8,7 @@ import { Bell, BellOff, Bookmark, BookmarkCheck, Building2, ExternalLink, MapPin
 import { Button, Modal, StatusBadge, StatusDot } from '@/components/ui';
 import { PICKER_STATUSES, STATUS_META, type AvailabilityStatus, type EffectiveStatus } from '@/lib/status';
 import { cn, initials, optimizedPhoto } from '@/lib/utils';
-import { freshness, formatDateTime, formatTime } from '@/lib/time';
+import { freshness, formatDateTime, formatTime, DURATION_PRESETS, statusUntil, type DurationPreset } from '@/lib/time';
 import { useBookmarks, usePublishStatus, useSubscriptions, type Faculty } from '@/features/faculty/api';
 
 export function Avatar({ name, src, size = 48, status, className }: { name: string; src?: string | null; size?: number; status?: EffectiveStatus | null; className?: string }) {
@@ -77,10 +79,11 @@ export function FacultyCard({ f, onOpen, index = 0 }: { f: Faculty; onOpen: (f: 
 }
 
 export function StatusPickerPanel({ current, onSelect, onClear, busy, extras = true }: {
-  current: EffectiveStatus; onSelect: (s: AvailabilityStatus, note?: string, ret?: string) => void; onClear: () => void; busy?: boolean; extras?: boolean;
+  current: EffectiveStatus; onSelect: (s: AvailabilityStatus, note?: string, ret?: string, until?: string | null) => void; onClear: () => void; busy?: boolean; extras?: boolean;
 }) {
   const [note, setNote] = useState('');
   const [ret, setRet] = useState('');
+  const [dur, setDur] = useState<DurationPreset>('today');
   const [pending, setPending] = useState<AvailabilityStatus | null>(null);
   return (
     <div className="w-full" role="group" aria-label="Set availability">
@@ -93,7 +96,7 @@ export function StatusPickerPanel({ current, onSelect, onClear, busy, extras = t
             <motion.li key={s} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.03, duration: 0.18 }}>
               <button
                 disabled={busy}
-                onClick={() => { setPending(s); onSelect(s, note || undefined, ret || undefined); }}
+                onClick={() => { setPending(s); onSelect(s, note || undefined, ret || undefined, statusUntil(dur)); }}
                 className={cn('flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[14px] transition hover:bg-subtle disabled:opacity-60', selected && 'bg-sky font-semibold')}
                 aria-pressed={selected}
               >
@@ -109,10 +112,13 @@ export function StatusPickerPanel({ current, onSelect, onClear, busy, extras = t
         <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
           <input className="input !py-2 !text-[13px]" placeholder="Back by (e.g. 2:30 PM)" maxLength={40} value={ret} onChange={(e) => setRet(e.target.value)} aria-label="Expected return time (optional)" />
           <input className="input !py-2 !text-[13px]" placeholder="Short note (optional)" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Note (optional)" />
+          <select className="input col-span-2 !py-2 !text-[13px]" value={dur} onChange={(e) => setDur(e.target.value as DurationPreset)} aria-label="Status duration">
+            {DURATION_PRESETS.filter((d) => d.id !== 'custom').map((d) => <option key={d.id} value={d.id}>Keep for: {d.label}</option>)}
+          </select>
         </div>
       )}
       <button onClick={onClear} disabled={busy || current === 'unconfirmed'} className="mt-2 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] text-muted hover:bg-subtle disabled:opacity-50">
-        <X className="h-4 w-4" /> Clear status
+        <X className="h-4 w-4" /> Reset status
       </button>
     </div>
   );
@@ -132,7 +138,7 @@ export function StatusPopover({ faculty, children, align = 'end' }: { faculty: F
             <StatusPickerPanel
               current={faculty.effective_status}
               busy={publish.isPending}
-              onSelect={(s, note, ret) => publish.mutate({ facultyId: faculty.id, status: s, note, expectedReturn: ret }, { onSuccess: () => setOpen(false) })}
+              onSelect={(s, note, ret, until) => publish.mutate({ facultyId: faculty.id, status: s, note, expectedReturn: ret, until }, { onSuccess: () => setOpen(false) })}
               onClear={() => publish.mutate({ facultyId: faculty.id, status: null }, { onSuccess: () => setOpen(false) })}
             />
           </motion.div>
@@ -154,6 +160,7 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
 export function FacultyDialog({ f, open, onOpenChange, canEdit }: { f: Faculty | null; open: boolean; onOpenChange: (o: boolean) => void; canEdit?: boolean }) {
   const { ids: saved, toggle: toggleSave } = useBookmarks();
   const { ids: subs, toggle: toggleSub } = useSubscriptions();
+  const { data: upcoming = [] } = usePublicEvents(open ? f?.id : undefined);
   if (!f) return null;
   const m = STATUS_META[f.effective_status];
   return (
@@ -194,9 +201,10 @@ export function FacultyDialog({ f, open, onOpenChange, canEdit }: { f: Faculty |
               </p>
             )}
             {f.effective_status !== 'unconfirmed' && f.expires_at && (
-              <p className="mt-1 text-[12px] opacity-80" style={{ color: m.fg }}>Valid until {formatTime(f.expires_at)} IST (daily reset).</p>
+              <p className="mt-1 text-[12px] opacity-80" style={{ color: m.fg }}>Valid until {new Date(f.expires_at).getTime() - Date.now() > 86_400_000 ? formatDateTime(f.expires_at) : formatTime(f.expires_at)} IST.</p>
             )}
           </div>
+          <PublicEventList events={upcoming} />
           <dl className="mt-3 divide-y divide-line">
             <Row label="Designation" value={f.designation} />
             {f.secondary_designation && <Row label="Also" value={f.secondary_designation} />}

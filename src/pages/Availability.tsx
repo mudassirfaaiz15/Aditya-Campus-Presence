@@ -36,7 +36,7 @@ export function StatusControlCard({ f, compact = false }: { f: Faculty; compact?
         <StatusPickerPanel
           current={f.effective_status}
           busy={publish.isPending}
-          onSelect={(s: AvailabilityStatus, note, ret) => publish.mutate({ facultyId: f.id, status: s, note, expectedReturn: ret })}
+          onSelect={(s: AvailabilityStatus, note, ret, until) => publish.mutate({ facultyId: f.id, status: s, note, expectedReturn: ret, until })}
           onClear={() => publish.mutate({ facultyId: f.id, status: null })}
           extras={!compact}
         />

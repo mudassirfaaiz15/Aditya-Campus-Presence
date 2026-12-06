@@ -6,11 +6,11 @@
 | `npm run typecheck` | pass |
 | `npm test` (Vitest) | 15 / 15 passed |
 | `npm run build` | pass |
-| `npm run test:db` (live Supabase) | 23 / 23 passed |
+| `npm run test:db` (live Supabase) | 38 / 38 passed |
 
 `npm test` caught a real bug during development: the 5 PM IST reset helper computed 4:30 PM because `Date.UTC` truncates fractional hours. Fixed in `src/lib/time.ts`.
 
-`npm run test:db` covers: directory readable by students; six mandatory officials present exactly once; students/other officials/unassigned operators cannot change a status; direct table writes blocked; an official's change reaches a student over Realtime and is read identically by a second account; an assigned operator's change is visible to students; students and non-placement officials cannot read programs, rosters or contacts; placement staff see their 3 programs; session counts are consistent (expected = present + absent + unmarked); students cannot mark attendance or call admin functions.
+`npm run test:db` covers: directory readable by students; six mandatory officials present exactly once; students/other officials/unassigned operators cannot change a status; direct table writes blocked; an official's change reaches a student over Realtime and is read identically by a second account; an assigned operator's change is visible to students; students and non-placement officials cannot read programs, rosters or contacts; placement staff see their 3 programs; session counts are consistent (expected = present + absent + unmarked); students cannot mark attendance or call admin functions; an official can set a status with a custom duration (past durations rejected) and a status message that students see (students cannot set one); only officials create calendar events, ownership is forced server-side, private events stay private while public ones appear on the profile, other officials cannot edit them and bookkeeping columns cannot be written by clients; and, end to end through the real pg_cron tick, an event with an automatic status switches the official to "In a meeting" when it starts and restores the previous status and message when it ends.
 
 ## Live deployment checks (https://aditya-campus-presence-v2.vercel.app)
 

@@ -68,5 +68,61 @@ check('student cannot mark attendance', !!r.error);
 const admin = await student.rpc('admin_list_users', {});
 check('student cannot call admin functions', !!admin.error);
 
+// --- Presence controls: duration and status message
+const in90 = new Date(Date.now() + 90 * 60_000).toISOString();
+r = await official.rpc('publish_faculty_status', { p_faculty_id: ananya, p_status: 'available', p_until: in90 });
+check('official sets status with a custom duration', !r.error && Math.abs(new Date(r.data.expires_at) - new Date(in90)) < 2000, r.error?.message ?? r.data?.expires_at);
+r = await official.rpc('publish_faculty_status', { p_faculty_id: ananya, p_status: 'available', p_until: new Date(Date.now() - 60_000).toISOString() });
+check('duration in the past is rejected', !!r.error);
+r = await official.rpc('set_faculty_status_note', { p_faculty_id: ananya, p_note: 'Project reviews after 2 PM' });
+const noted = await student.from('faculty_directory').select('effective_status,status_note').eq('id', ananya).single();
+check('status message is visible to students without changing status', !r.error && noted.data?.status_note === 'Project reviews after 2 PM' && noted.data?.effective_status === 'available', r.error?.message);
+r = await student.rpc('set_faculty_status_note', { p_faculty_id: ananya, p_note: 'hacked' });
+check('student cannot set a status message', !!r.error);
+
+// --- Official calendar
+const mk = (mins, len, extra = {}) => ({ title: 'Verification meeting', category: 'meeting', all_day: false, visibility: 'private',
+  starts_at: new Date(Date.now() + mins * 60_000).toISOString(), ends_at: new Date(Date.now() + (mins + len) * 60_000).toISOString(), ...extra });
+const studentUid = (await student.auth.getUser()).data.user.id;
+const officialUid = (await official.auth.getUser()).data.user.id;
+r = await student.from('official_events').insert(mk(60, 30)).select();
+check('student cannot create calendar events', !!r.error);
+r = await official.from('official_events').insert({ ...mk(60, 30), owner_id: studentUid }).select().single();
+check('official creates an event; owner is forced to themselves', !r.error && r.data.owner_id === officialUid && r.data.faculty_id === ananya, r.error?.message);
+const privId = r.data?.id;
+r = await official.from('official_events').insert(mk(120, 60, { title: 'Open review hour', visibility: 'public' })).select().single();
+const pubId = r.data?.id;
+const sees = await student.from('faculty_public_events').select('id,title').eq('faculty_id', ananya);
+check('students see public events but not private ones', !sees.error && sees.data.some((e) => e.id === pubId) && !sees.data.some((e) => e.id === privId));
+const raw = await student.from('official_events').select('id').eq('id', privId);
+check('private event is hidden from other accounts', !raw.error && raw.data.length === 0);
+r = await official2.from('official_events').update({ title: 'changed' }).eq('id', pubId).select();
+check('another official cannot edit the event', !r.error && r.data.length === 0);
+r = await official.from('official_events').update({ status_applied: true, title: 'Renamed' }).eq('id', privId).select().single();
+check('owner edits event; bookkeeping columns stay server-controlled', !r.error && r.data.title === 'Renamed' && r.data.status_applied === false, r.error?.message);
+r = await official.from('official_events').insert(mk(30, -10)).select();
+check('event ending before it starts is rejected', !!r.error);
+
+// Calendar → live status (pg_cron tick, every minute): applies at start, restores the previous status at the end.
+const live = await official.from('official_events').insert(mk(-1, 2.2, { title: 'Live sync check', visibility: 'public', auto_status: 'in_meeting' })).select().single();
+check('auto-status event created', !live.error, live.error?.message);
+const waitFor = async (pred, ms) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    const d = (await student.from('faculty_directory').select('effective_status,status_note').eq('id', ananya).single()).data;
+    if (pred(d)) return d;
+    await new Promise((x) => setTimeout(x, 5000));
+  }
+  return null;
+};
+const applied = await waitFor((d) => d?.effective_status === 'in_meeting', 80_000);
+check('calendar event switches live status to "In a meeting"', !!applied && applied.status_note === 'Live sync check', JSON.stringify(applied));
+const restored = await waitFor((d) => d?.effective_status === 'available', 160_000);
+check('previous status and message restored after the event ends', !!restored && restored.status_note === 'Project reviews after 2 PM', JSON.stringify(restored));
+await official.from('official_events').delete().in('id', [privId, pubId, live.data?.id].filter(Boolean));
+const left = await official.from('official_events').select('id').eq('title', 'Live sync check');
+check('owner deletes events', !left.error && left.data.length === 0);
+await official.rpc('publish_faculty_status', { p_faculty_id: ananya, p_status: 'available' });
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

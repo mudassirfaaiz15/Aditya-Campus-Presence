@@ -48,6 +48,10 @@ await p.waitForTimeout(6000); await p.evaluate(() => window.scrollTo(0, 0)); awa
 p = await page();
 await login(p, 'official', 'official');
 await shot(p, '06-official-dashboard');
+await p.goto(`${BASE}/calendar`); await shot(p, '11-calendar');
+await p.getByRole('button', { name: 'Open account menu' }).click(); await p.waitForTimeout(400);
+await p.getByText(/^(Available|Unavailable|In a meeting|At lunch|On leave|Unconfirmed)$/).first().hover(); await p.waitForTimeout(600);
+await p.screenshot({ path: `${OUT}/12-presence-menu.png` }); console.log('✓', '12-presence-menu');
 
 // Placement
 p = await page();

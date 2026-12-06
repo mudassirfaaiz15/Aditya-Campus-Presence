@@ -22,12 +22,16 @@ Captured from a local production build (same Supabase backend; Ask Campus answer
 | **Placement programs** | **Attendance analytics** |
 | ![Session attendance](docs/screenshots/09-attendance.png) | ![Mobile dashboard](docs/screenshots/10-mobile-dashboard.png) |
 | **Session attendance (bulk & individual)** | **Mobile** |
+| ![Official calendar](docs/screenshots/11-calendar.png) | ![Presence menu](docs/screenshots/12-presence-menu.png) |
+| **Official calendar** | **Teams-style presence menu** |
 
 ## Features
 
 - **Three public sign-in categories** — Student (roll number), Operator (employee ID), Official (employee ID). No activation codes, no approval queues. Persistent sessions.
 - **Canonical live status** — Available · Unavailable · In a meeting · On leave · At lunch · Unconfirmed. One database row per faculty member, versioned, broadcast over Supabase Realtime to every signed-in user. Teams-style avatar menu writes the same row.
-- **Automatic 5:00 PM IST reset** (Mon–Sat) and expiry sweep, both server-side with `pg_cron`.
+- **Teams-style presence menu** for officials — pick a status, set how long it lasts (30 min, 1 h, 2 h, today, this week or a custom time), add a status message students can see, or reset it.
+- **Official calendar** — day, work-week, week and month views. Officials add meetings, classes, events, deadlines and leave; private events stay private, public ones appear on their faculty profile. An event can switch the official's live status while it runs (e.g. *In a meeting*) and the previous status comes back automatically when it ends.
+- **Automatic 5:00 PM IST reset** (Mon–Sat) and a one-minute expiry/calendar tick, both server-side with `pg_cron`.
 - **Operators** update only the officials assigned to them.
 - **Faculty directory** of 455 real profiles imported from official public sources, typo-tolerant search, department/status filters, bookmarks, "notify when available", recently viewed, freshness labels.
 - **Placement programs** — create programs, import rosters from Excel/CSV (header detection, manual column mapping, validation, duplicate detection, preview), Morning/Evening sessions with roster snapshots, individual & bulk attendance, absent-student details with tap-to-call for authorised staff, analytics (distribution, trend, department-wise, morning vs evening), CSV/Excel exports with formula-injection protection.

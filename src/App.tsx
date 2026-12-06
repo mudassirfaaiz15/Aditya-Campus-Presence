@@ -28,6 +28,7 @@ const ProgramDetail = lazy(() => Plc().then((m) => ({ default: m.ProgramDetail }
 const SessionAttendance = lazy(() => import('@/pages/placement/Attendance'));
 const Reports = lazy(() => Plc().then((m) => ({ default: m.Reports })));
 const Admin = lazy(() => import('@/pages/admin/Admin'));
+const CalendarPage = lazy(() => import('@/pages/Calendar'));
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { session, loading } = useAuth();
@@ -87,6 +88,7 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/availability" element={<RequireRole check={(a) => a.isOfficial || a.isAdmin}><UpdateAvailability /></RequireRole>} />
             <Route path="/availability/history" element={<RequireRole check={(a) => a.isOfficial || a.isAdmin}><AvailabilityHistory /></RequireRole>} />
+            <Route path="/calendar" element={<RequireRole check={(a) => a.isOfficial}><CalendarPage /></RequireRole>} />
             <Route path="/operator" element={<RequireRole check={(a) => a.isOperator}><OperatorPage /></RequireRole>} />
             <Route path="/operator/assignments" element={<Navigate to="/operator" replace />} />
             <Route path="/programs" element={<RequireRole check={placement}><ProgramsList /></RequireRole>} />
