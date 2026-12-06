@@ -111,12 +111,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <div className="grid min-h-[calc(100dvh-72px)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <aside className="relative isolate hidden overflow-hidden bg-navy lg:block">
+      <aside className="relative isolate hidden overflow-hidden bg-navy lg:sticky lg:top-0 lg:-mt-[72px] lg:block lg:h-dvh lg:self-start">
         <img src="/images/campus-gate.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy/90 via-navy/30 to-transparent" />
-        <div className="flex h-full flex-col justify-end p-12 text-white [text-shadow:0_2px_16px_rgb(11_35_67/0.5)]">
-          <span className="gold-rule" />
-          <p className="mt-6 max-w-md font-display text-[34px] font-semibold leading-[1.15]">Know who’s in, <span className="italic text-gold">before you walk over.</span></p>
+        <div className="flex h-full flex-col justify-end p-10 xl:p-12">
+          <div className="glass-panel max-w-md rounded-[28px] p-8 text-white">
+            <span className="gold-rule" />
+            <p className="mt-5 font-display text-[32px] font-semibold leading-[1.15] [text-shadow:0_2px_16px_rgb(11_35_67/0.45)]">Know who’s in, <span className="italic text-gold">before you walk over.</span></p>
+          </div>
         </div>
       </aside>
       <div className="flex items-start justify-center bg-canvas px-4 py-10 sm:py-14 lg:items-center">
@@ -166,7 +168,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 </Field>
               </>
             )}
-            <Button type="submit" size="lg" className="w-full !rounded-full" loading={formState.isSubmitting}>{isRegister ? 'Create account & continue' : 'Sign in'}</Button>
+            <Button type="submit" size="lg" className="glass-navy glass-sheen w-full !rounded-full hover:brightness-110" loading={formState.isSubmitting}>{isRegister ? 'Create account & continue' : 'Sign in'}</Button>
           </form>
 
           {!isRegister && <p className="mt-5 border-t border-line pt-4 text-[12.5px] text-muted">Forgot your password? Ask the Campus Presence administrator to reset it.</p>}

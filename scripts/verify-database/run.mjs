@@ -58,7 +58,19 @@ check('student cannot read placement programs', !progS.error && progS.data.lengt
 const rosterS = await student.from('program_roster_entries').select('id,phone').limit(1);
 check('student cannot read roster / contacts', !rosterS.error && rosterS.data.length === 0);
 const rosterO = await official2.from('program_roster_entries').select('id').limit(1);
-check('non-placement official cannot read roster', !rosterO.error && rosterO.data.length === 0);
+check("an official cannot read another official's program roster", !rosterO.error && rosterO.data.length === 0);
+{
+  const o2Uid = (await official2.auth.getUser()).data.user.id;
+  const today = new Date().toISOString().slice(0, 10);
+  const mine = await official2.from('placement_programs').insert({ title: 'Verification program', organization: 'Test', start_date: today, end_date: today, created_by: o2Uid }).select('id').single();
+  check('any official can create a placement program (no approval)', !mine.error, mine.error?.message);
+  const seen2 = (await official2.from('placement_programs').select('id,created_by')).data ?? [];
+  check('an official sees only their own programs', seen2.length > 0 && seen2.every((p) => p.created_by === o2Uid));
+  const stu = await student.from('placement_programs').select('id').eq('id', mine.data?.id ?? '00000000-0000-0000-0000-000000000000');
+  check("students cannot see an official's program", !stu.error && stu.data.length === 0);
+  const gone = await official2.from('placement_programs').delete().eq('id', mine.data?.id).select('id');
+  check('program owner can delete their own program', !gone.error && gone.data?.length === 1, gone.error?.message);
+}
 const progP = await placement.from('program_overview').select('id,title,student_count');
 check('placement faculty can read their programs', !progP.error && progP.data.length >= 3, progP.data?.map((p) => `${p.title} (${p.student_count})`).join('; '));
 const sess = await placement.from('session_attendance_summary').select('*').order('session_date', { ascending: false }).limit(1).single();

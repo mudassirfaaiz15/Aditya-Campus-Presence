@@ -29,10 +29,10 @@ export default function Landing() {
           </h1>
           <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/90">Real-time faculty presence and placement attendance, in one place.</p>
           <div className="mt-9 flex flex-wrap gap-3 [text-shadow:none]">
-            <Link to="/login" className="inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-[15px] font-semibold text-navy shadow-lg shadow-black/25 transition hover:bg-[#d2a84a]">
+            <Link to="/login" className="glass-sheen inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3 text-[15px] font-semibold text-navy shadow-lg shadow-black/25 transition hover:bg-[#d2a84a]">
               Sign in <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/register" className="rounded-full border border-white/50 bg-white/10 px-7 py-3 text-[15px] font-semibold text-white backdrop-blur-sm transition hover:bg-white/20">
+            <Link to="/register" className="glass-clear glass-sheen rounded-full px-7 py-3 text-[15px] font-semibold text-white transition hover:bg-white/20">
               Create account
             </Link>
           </div>
@@ -56,7 +56,7 @@ export default function Landing() {
       <section className="border-t border-line bg-white">
         <motion.div {...reveal} className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-14 text-center sm:flex-row sm:px-6 sm:text-left">
           <h2 className="font-display text-[28px] font-semibold leading-tight sm:text-[32px]">Stop walking to empty cabins.</h2>
-          <Link to="/register" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-navy px-7 py-3 text-[15px] font-semibold text-white transition hover:bg-brand">
+          <Link to="/register" className="glass-navy glass-sheen inline-flex shrink-0 items-center gap-2 rounded-full px-7 py-3 text-[15px] font-semibold text-white transition hover:brightness-110">
             Get started <ArrowRight className="h-4 w-4" />
           </Link>
         </motion.div>

@@ -18,6 +18,7 @@ import { AskCampusWidget } from '@/components/ai/AskCampus';
 import { BrandMark } from './BrandMark';
 import { DurationDialog, StatusMessageDialog } from '@/components/presence/PresenceDialogs';
 import { formatDateTime, formatTime } from '@/lib/time';
+import { useScrolled } from '@/lib/useScrolled';
 
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
@@ -54,15 +55,18 @@ export function Footer() {
 }
 
 export function PublicLayout({ children }: { children?: ReactNode }) {
+  const scrolled = useScrolled();
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6">
+      {/* At the top: a plain white bar. Once you scroll it lifts into a floating liquid-glass pill. */}
+      <header className={cn('sticky top-0 z-40 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]', scrolled ? 'px-3 pt-2.5 sm:px-6' : 'px-0 pt-0')}>
+        <div className={cn('mx-auto flex items-center justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          scrolled ? 'glass h-[60px] max-w-6xl rounded-full px-4 sm:px-5' : 'h-[72px] max-w-[1920px] border-b border-line/70 bg-white px-4 sm:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]')}>
           <Logo />
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
             <Link to="/help" className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-ink-2 transition hover:text-brand sm:block">How it works</Link>
-            <Link to="/login" className="whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold text-navy transition hover:bg-subtle sm:px-4">Sign in</Link>
-            <Link to="/register" className="hidden whitespace-nowrap rounded-full bg-navy px-5 py-2.5 sm:inline-flex text-[14px] font-semibold text-white shadow-sm transition hover:bg-brand">Create account</Link>
+            <Link to="/login" className={cn('whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold text-navy transition sm:px-4', scrolled ? 'hover:bg-white/60' : 'hover:bg-subtle')}>Sign in</Link>
+            <Link to="/register" className="glass-navy glass-sheen hidden whitespace-nowrap rounded-full px-5 py-2.5 text-[14px] font-semibold text-white transition hover:brightness-110 sm:inline-flex">Create account</Link>
           </nav>
         </div>
       </header>
@@ -237,6 +241,7 @@ function AvatarMenu() {
 
 export function AppLayout() {
   const nav = useNav();
+  const scrolled = useScrolled();
   const live = useLiveStatusChannel();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -256,7 +261,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Skip to content</a>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
+      <header className={cn('sticky top-0 z-40 border-b transition-all duration-500', scrolled ? 'glass !rounded-none !border-x-0 !border-t-0 border-white/60' : 'border-line bg-white')}>
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6">
           <button className="rounded-lg p-2 text-ink-2 hover:bg-subtle lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu className="h-5 w-5" /></button>
           <Logo compact />
