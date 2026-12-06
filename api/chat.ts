@@ -130,7 +130,7 @@ export async function POST(req: Request): Promise<Response> {
 
   const hasGateway = !!process.env.AI_GATEWAY_API_KEY || !!process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL === '1';
   if (!hasGateway) {
-    return textResponse("I can answer direct questions like “Is Dr. M V Rajesh available?”, “Which IT faculty are available?” or “Who is the Registrar?”. Generative answers aren't configured on this deployment yet.", 'fallback');
+    return textResponse("I can answer direct questions like “Is Dr. M V Rajesh available?”, “Which IT faculty are available?” or “Who is the Registrar?”. Open-ended answers need the AI Gateway to be enabled for this deployment.", 'fallback');
   }
 
   const placement = !!ctx?.can_manage_placements;
@@ -199,8 +199,22 @@ Rules:
       stopWhen: isStepCount(5),
       timeout: 25_000,
     });
-    const res = result.toTextStreamResponse({ headers: { 'X-Ask-Mode': 'generative', 'Cache-Control': 'no-store' } });
-    return res;
+    // Stream text, but never leave the user with an empty reply if the model call fails mid-stream.
+    const enc = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        let wrote = false;
+        try {
+          for await (const chunk of result.textStream) { if (chunk) { wrote = true; controller.enqueue(enc.encode(chunk)); } }
+          if (!wrote) throw new Error('empty model response');
+        } catch (e) {
+          console.error('ask-campus generative error', (e as Error).message);
+          controller.enqueue(enc.encode(`${wrote ? '\n\n' : ''}I couldn't reach the AI service just now. Direct questions still work — try “Is the Registrar available?” or “Which IT faculty are available?”`));
+        }
+        controller.close();
+      },
+    });
+    return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Ask-Mode': 'generative', 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('ask-campus generative error', (e as Error).message);
     return textResponse("I couldn't reach the AI service just now. Try a direct question such as “Is the Registrar available?”", 'fallback');
