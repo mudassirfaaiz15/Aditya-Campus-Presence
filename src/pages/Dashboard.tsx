@@ -118,7 +118,7 @@ export default function Dashboard() {
       )}
       {isOfficial && <div className="mb-6"><TodayAgenda /></div>}
       {isOfficial && !mine && !isAdmin && (
-        <Card className="mb-6 flex flex-col gap-3 border-gold/40 bg-gold-soft p-5 sm:flex-row sm:items-center"><p className="flex-1 text-[14px] text-ink-2"><strong className="text-ink">Link your faculty profile.</strong> Search your name in the Cabin Directory and select it — your photo and details become your profile and you can update your availability right away.</p><Link to="/claim-profile"><Button>Find my profile</Button></Link></Card>
+        <Card className="mb-6 flex flex-col gap-3 border-gold/40 bg-gold-soft p-5 sm:flex-row sm:items-center"><p className="flex-1 text-[14px] text-ink-2"><strong className="text-ink">Link your profile.</strong> Find yourself in the directory to start.</p><Link to="/claim-profile"><Button>Find my profile</Button></Link></Card>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

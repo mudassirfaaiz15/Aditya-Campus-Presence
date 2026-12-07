@@ -1,7 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { scrollToTop } from '@/lib/smoothScroll';
+import { AnimatePresence, motion } from 'motion/react';
 import { DropdownMenu } from 'radix-ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -16,83 +15,10 @@ import { StatusDot } from '@/components/ui';
 import { Avatar } from '@/components/faculty/FacultyParts';
 import { useFacultyMap, useLiveStatusChannel, usePublishStatus, type LiveState } from '@/features/faculty/api';
 import { AskCampusWidget } from '@/components/ai/AskCampus';
-import { BrandMark } from './BrandMark';
+import { useScrolled } from '@/lib/useScrolled';
+import { Footer, Logo, ScrollChrome, pageMotion } from './PublicShell';
 import { DurationDialog, StatusMessageDialog } from '@/components/presence/PresenceDialogs';
 import { formatDateTime, formatTime } from '@/lib/time';
-import { useScrolled } from '@/lib/useScrolled';
-
-export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
-  return (
-    <Link to="/" className="group flex items-center gap-2.5" aria-label="Campus Presence home">
-      <BrandMark size={34} light={light} className="drop-shadow-[0_4px_10px_rgb(22_58_44/0.35)] transition-transform duration-500 ease-[var(--ease-apple)] group-hover:-rotate-6 group-hover:scale-105" />
-      <span className={cn('leading-none', compact && 'hidden sm:block')}>
-        <span className={cn('block whitespace-nowrap font-display text-[21px] font-semibold tracking-[-0.005em]', light ? 'text-white' : 'text-ink')}>Campus Presence</span>
-        <span className={cn('mt-1 block whitespace-nowrap text-[9.5px] font-medium uppercase tracking-[0.24em]', light ? 'text-white/60' : 'text-muted')}>Aditya University</span>
-      </span>
-    </Link>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="mt-auto border-t border-line bg-subtle text-[12.5px] text-muted">
-      <div className="mx-auto grid max-w-[1100px] gap-6 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr] md:items-center">
-        <div>
-          <Logo />
-          <p className="mt-3 max-w-md leading-relaxed">An academic project at Aditya University. Not an official university service.</p>
-        </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 md:justify-end" aria-label="Footer">
-          <Link to="/help" className="transition hover:text-ink">Help Center</Link>
-          <Link to="/login" className="transition hover:text-ink">Sign in</Link>
-          <a href="https://github.com/mudassirfaaiz15/Aditya-Campus-Presence" className="transition hover:text-ink" target="_blank" rel="noreferrer">GitHub</a>
-        </nav>
-      </div>
-      <div className="border-t border-line">
-        <p className="mx-auto max-w-[1100px] px-4 py-4 text-center text-[12.5px] font-medium text-ink-2 sm:px-6">Made by Mudassir Faaiz &amp; Team</p>
-      </div>
-    </footer>
-  );
-}
-
-/** Thin green→brass reading-progress line plus scroll-to-top on every route change. */
-function ScrollChrome() {
-  const { pathname } = useLocation();
-  useEffect(() => { scrollToTop(); }, [pathname]);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 32, mass: 0.25 });
-  return <motion.div aria-hidden className="scroll-progress" style={{ scaleX }} />;
-}
-
-const pageMotion = {
-  initial: { opacity: 0, y: 10, filter: 'blur(4px)' },
-  // filter is cleared afterwards so it never becomes a backdrop root for the glass inside.
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
-  transition: { duration: 0.6, ease: [0.28, 0.11, 0.32, 1] as const },
-};
-
-export function PublicLayout({ children }: { children?: ReactNode }) {
-  const scrolled = useScrolled();
-  const { pathname } = useLocation();
-  return (
-    <div className="flex min-h-dvh flex-col">
-      <ScrollChrome />
-      {/* At the top: a plain white bar. Once you scroll it lifts into a floating liquid-glass pill. */}
-      <header className={cn('sticky top-0 z-40 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]', scrolled ? 'px-3 pt-2.5 sm:px-6' : 'px-0 pt-0')}>
-        <div className={cn('mx-auto flex items-center justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
-          scrolled ? 'glass h-[60px] max-w-6xl rounded-full px-4 sm:px-5' : 'h-[72px] max-w-[1920px] border-b border-line/60 bg-canvas px-4 sm:px-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]')}>
-          <Logo />
-          <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
-            <Link to="/help" className="hidden rounded-full px-4 py-2 text-[14px] font-medium text-ink-2 transition hover:text-brand sm:block">How it works</Link>
-            <Link to="/login" className={cn('whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-semibold text-navy transition sm:px-4', scrolled ? 'hover:bg-white/60' : 'hover:bg-subtle')}>Sign in</Link>
-            <Link to="/register" className="glass-navy glass-sheen hidden whitespace-nowrap rounded-full px-5 py-2 text-[14px] font-medium text-white transition hover:brightness-110 sm:inline-flex">Create account</Link>
-          </nav>
-        </div>
-      </header>
-      <main className="flex-1"><motion.div key={pathname} {...pageMotion}>{children ?? <Outlet />}</motion.div></main>
-      <Footer />
-    </div>
-  );
-}
 
 interface NavItem { to: string; label: string; icon: typeof Bell; show: boolean }
 

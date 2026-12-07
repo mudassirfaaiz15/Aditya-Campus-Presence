@@ -15,8 +15,8 @@ import { useQueryClient } from '@tanstack/react-query';
 
 const CATEGORIES: { id: AccountType; label: string; desc: string; icon: typeof GraduationCap; idLabel: string; placeholder: string }[] = [
   { id: 'student', label: 'Student', desc: 'Find available faculty', icon: GraduationCap, idLabel: 'University Roll Number', placeholder: 'e.g. 22A91A1201' },
-  { id: 'operator', label: 'Operator', desc: 'Faculty assistants & staff', icon: UserCog, idLabel: 'Employee ID', placeholder: 'e.g. 4521' },
-  { id: 'official', label: 'Official', desc: 'Faculty & university officials', icon: ShieldCheck, idLabel: 'Employee ID', placeholder: 'e.g. 1067' },
+  { id: 'operator', label: 'Operator', desc: 'Faculty assistants', icon: UserCog, idLabel: 'Employee ID', placeholder: 'e.g. 4521' },
+  { id: 'official', label: 'Official', desc: 'Faculty & officials', icon: ShieldCheck, idLabel: 'Employee ID', placeholder: 'e.g. 1067' },
 ];
 
 const identifier = z.string().trim().min(2, 'Required').max(32).regex(/^[A-Za-z0-9_-]+$/, 'Use letters, numbers, - or _ only');
@@ -89,7 +89,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         await signIn(kind, v.identifier, v.password);
         const linked = (data as { linked_faculty_id?: string | null; assignments?: number }) ?? {};
         toast.success('Welcome to Campus Presence!', {
-          description: linked.linked_faculty_id ? 'Your faculty profile was linked automatically — you can update your availability now.' : linked.assignments ? `You manage ${linked.assignments} official(s).` : 'Your account is ready.',
+          description: linked.linked_faculty_id ? 'Your profile is linked.' : linked.assignments ? `You manage ${linked.assignments} official(s).` : 'Your account is ready.',
         });
       } else {
         await signIn(kind, v.identifier, v.password);
@@ -172,14 +172,14 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             <Button type="submit" size="lg" className="glass-navy glass-sheen w-full !rounded-full hover:brightness-110" loading={formState.isSubmitting}>{isRegister ? 'Create account & continue' : 'Sign in'}</Button>
           </form>
 
-          {!isRegister && <p className="mt-5 border-t border-line pt-4 text-[12.5px] text-muted">Forgot your password? Ask the Campus Presence administrator to reset it.</p>}
+          {!isRegister && <p className="mt-5 border-t border-line pt-4 text-[12.5px] text-muted">Forgot your password? Ask the administrator.</p>}
           <p className="mt-6 text-center text-[14px] text-ink-2">
             {isRegister ? <>Already registered? <Link to="/login" className="font-semibold text-brand hover:underline">Sign in</Link></> : <>New to Campus Presence? <Link to="/register" className="font-semibold text-brand hover:underline">Create an account</Link></>}
           </p>
         </div>
         {kind !== 'student' && isRegister && (
           <p className="mt-4 rounded-xl border border-line bg-white p-4 text-[12.5px] text-ink-2">
-            <strong>What happens next:</strong> {kind === 'official' ? 'you will search your name in the Cabin Directory and select your profile — its photo and details become yours and you can set your availability straight away.' : 'you will choose the officials you assist and can update their availability straight away.'} No administrator approval is needed.
+            <strong>Next:</strong> {kind === 'official' ? 'find your profile in the directory.' : 'choose the officials you assist.'} No approval needed.
           </p>
         )}
       </motion.div>
