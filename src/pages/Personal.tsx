@@ -89,7 +89,7 @@ function LinkedProfileCard() {
     const managed = (ctx?.assigned_faculty_ids ?? []).map((id) => byId.get(id)).filter(Boolean) as Faculty[];
     return (
       <Card className="mb-6 p-6">
-        <div className="flex items-center justify-between"><h2 className="text-[16px] font-semibold">Officials I manage</h2><Link to="/operator" className="text-[13px] font-semibold text-brand">Manage →</Link></div>
+        <div className="flex items-center justify-between"><h2 className="text-[19px] font-semibold">Officials I manage</h2><Link to="/operator" className="text-[13px] font-semibold text-brand">Manage →</Link></div>
         {managed.length === 0 ? <p className="mt-2 text-[14px] text-muted">None yet. <Link to="/operator" className="font-semibold text-brand">Add the officials you assist</Link>.</p> : (
           <ul className="mt-3 divide-y divide-line">{managed.map((m) => <li key={m.id} className="flex items-center gap-3 py-2.5"><Avatar name={m.display_name} src={m.photo_url} size={36} status={m.effective_status} /><span className="min-w-0 flex-1 truncate text-[14px] font-medium">{m.display_name}</span><StatusBadge status={m.effective_status} /></li>)}</ul>
         )}
@@ -122,7 +122,7 @@ function LinkedProfileCard() {
         {f.qualifications && <div><dt className="text-muted">Qualifications</dt><dd className="font-semibold">{f.qualifications}</dd></div>}
       </dl>
       <div className="border-t border-line p-6">
-        <h3 className="flex items-center gap-2 text-[14px] font-semibold"><UserCog className="h-4 w-4 text-muted" /> Operators who can update my status</h3>
+        <h3 className="flex items-center gap-2 text-[17px] font-semibold"><UserCog className="h-4 w-4 text-muted" /> Operators who can update my status</h3>
         {ops.data?.length ? (
           <ul className="mt-2 divide-y divide-line">{ops.data.map((o) => (
             <li key={o.operator_id} className="flex items-center gap-3 py-2 text-[14px]"><span className="flex-1">{o.full_name} <span className="text-muted">· {o.identifier}</span></span>
@@ -162,7 +162,7 @@ function DeleteAccountCard() {
   const linked = !!ctx?.linked_faculty_id;
   return (
     <Card className="mt-6 border-st-unavailable/30 p-6">
-      <h2 className="text-[16px] font-semibold text-st-unavailable">Delete account</h2>
+      <h2 className="text-[19px] font-semibold text-st-unavailable">Delete account</h2>
       <p className="mt-1 text-[13.5px] text-ink-2">Permanently delete your Campus Presence account and everything that belongs to it. This cannot be undone.</p>
       <Button variant="danger" className="mt-4" onClick={() => setOpen(true)}><Trash2 className="h-4 w-4" /> Delete my account</Button>
       <Modal open={open} onOpenChange={(o) => !del.isPending && setOpen(o)} title="Are you sure you want to delete your account?">
@@ -248,15 +248,15 @@ export function SettingsPage() {
     <div className="max-w-2xl space-y-6">
       <PageHeader title="Settings" />
       <Card className="p-6">
-        <h2 className="text-[16px] font-semibold">Notifications</h2>
-        <label className="mt-4 flex items-center justify-between gap-4 text-[14px]"><span>In-app alerts when followed faculty become available</span><input type="checkbox" className="h-5 w-5 accent-[#0F766E]" checked={prefs?.notify_in_app ?? true} onChange={(e) => setPref({ notify_in_app: e.target.checked })} /></label>
-        <label className="mt-3 flex items-center justify-between gap-4 text-[14px]"><span>Browser notifications (optional, asks permission)</span><input type="checkbox" className="h-5 w-5 accent-[#0F766E]" checked={prefs?.notify_browser ?? false} onChange={async (e) => {
+        <h2 className="text-[19px] font-semibold">Notifications</h2>
+        <label className="mt-4 flex items-center justify-between gap-4 text-[14px]"><span>In-app alerts when followed faculty become available</span><input type="checkbox" className="h-5 w-5 accent-[#1F4D3A]" checked={prefs?.notify_in_app ?? true} onChange={(e) => setPref({ notify_in_app: e.target.checked })} /></label>
+        <label className="mt-3 flex items-center justify-between gap-4 text-[14px]"><span>Browser notifications (optional, asks permission)</span><input type="checkbox" className="h-5 w-5 accent-[#1F4D3A]" checked={prefs?.notify_browser ?? false} onChange={async (e) => {
           if (e.target.checked && typeof Notification !== 'undefined') { const p = await Notification.requestPermission(); if (p !== 'granted') return toast.error('Browser notifications were not allowed'); }
           setPref({ notify_browser: e.target.checked });
         }} /></label>
       </Card>
       <Card className="p-6">
-        <h2 className="text-[16px] font-semibold">Change password</h2>
+        <h2 className="text-[19px] font-semibold">Change password</h2>
         <form onSubmit={changePw} className="mt-4 space-y-3">
           <Field label="New password" htmlFor="np"><input id="np" type="password" autoComplete="new-password" className="input" {...register('password')} /></Field>
           <Field label="Confirm new password" htmlFor="npc"><input id="npc" type="password" autoComplete="new-password" className="input" {...register('confirm')} /></Field>

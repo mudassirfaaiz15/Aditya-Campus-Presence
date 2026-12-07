@@ -75,7 +75,7 @@ function UsersTab() {
         {live && (
           <div className="space-y-6 text-[14px]">
             <section>
-              <h3 className="mb-2 font-semibold">Roles</h3>
+              <h3 className="mb-2 text-[18px] font-semibold">Roles</h3>
               <div className="flex flex-wrap gap-2">
                 {(['operator', 'official', 'admin'] as Role[]).map((r) => {
                   const has = live.roles.includes(r);
@@ -90,7 +90,7 @@ function UsersTab() {
             </section>
             {live.account_type !== 'student' && (
               <section>
-                <h3 className="mb-1 font-semibold"><Link2 className="mr-1 inline h-4 w-4" />Link to faculty profile (identity verified)</h3>
+                <h3 className="mb-1 text-[18px] font-semibold"><Link2 className="mr-1 inline h-4 w-4" />Link to faculty profile (identity verified)</h3>
                 <p className="mb-2 text-[12.5px] text-muted">Currently: {live.linked_faculty_name ?? 'not linked'}. Only link after verifying the person's institutional identity.</p>
                 <FacultyPicker value={linkTo} onChange={setLinkTo} />
                 <Button className="mt-2" size="sm" disabled={!linkTo} onClick={() => run(supabase.rpc('admin_link_official', { p_user_id: live.id, p_faculty_id: linkTo }), 'Profile linked')}>Link profile</Button>
@@ -98,7 +98,7 @@ function UsersTab() {
             )}
             {live.roles.includes('operator') && (
               <section>
-                <h3 className="mb-2 font-semibold">Operator assignments</h3>
+                <h3 className="mb-2 text-[18px] font-semibold">Operator assignments</h3>
                 <ul className="mb-2 space-y-1">{(assignments.data ?? []).map((a) => (
                   <li key={a.faculty_id} className="flex items-center justify-between rounded-lg bg-subtle px-3 py-1.5 text-[13px]">{(a.faculty_profiles as unknown as { display_name: string })?.display_name}
                     <button aria-label="Remove assignment" className="text-muted hover:text-st-unavailable" onClick={() => run(supabase.from('operator_assignments').delete().eq('operator_id', live.id).eq('faculty_id', a.faculty_id), 'Assignment removed')}><Trash2 className="h-4 w-4" /></button></li>
@@ -108,7 +108,7 @@ function UsersTab() {
               </section>
             )}
             <section>
-              <h3 className="mb-2 font-semibold"><KeyRound className="mr-1 inline h-4 w-4" />Reset password</h3>
+              <h3 className="mb-2 text-[18px] font-semibold"><KeyRound className="mr-1 inline h-4 w-4" />Reset password</h3>
               <div className="flex gap-2"><input type="password" autoComplete="new-password" className="input" placeholder="New temporary password (8+ chars, letters & numbers)" value={pw} onChange={(e) => setPw(e.target.value)} aria-label="New password" />
                 <Button size="sm" disabled={pw.length < 8} onClick={async () => { await run(supabase.rpc('admin_reset_password', { p_user_id: live.id, p_new_password: pw }), 'Password reset — share it with the user privately'); setPw(''); }}>Reset</Button></div>
             </section>
@@ -167,8 +167,8 @@ function RegistryTab() {
           <Field label="Full name *" htmlFor="rn"><input id="rn" required className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
           <Field label="Eligible category" htmlFor="rr"><select id="rr" className="input" value={form.eligible_role} onChange={(e) => setForm({ ...form, eligible_role: e.target.value as never })}><option value="official">Official</option><option value="operator">Operator</option></select></Field>
           <div className="flex flex-col justify-end gap-2 text-[13.5px]">
-            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#0F766E]" checked={form.auto_link} onChange={(e) => setForm({ ...form, auto_link: e.target.checked })} /> Auto-link on registration</label>
-            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#0F766E]" checked={form.can_manage_placements} onChange={(e) => setForm({ ...form, can_manage_placements: e.target.checked })} /> Placement management</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#1F4D3A]" checked={form.auto_link} onChange={(e) => setForm({ ...form, auto_link: e.target.checked })} /> Auto-link on registration</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#1F4D3A]" checked={form.can_manage_placements} onChange={(e) => setForm({ ...form, can_manage_placements: e.target.checked })} /> Placement management</label>
           </div>
           {form.eligible_role === 'official' && <div className="sm:col-span-2"><FacultyPicker value={form.faculty_id} onChange={(id) => setForm({ ...form, faculty_id: id })} /></div>}
           <div className="sm:col-span-2"><Field label="Verification notes" htmlFor="rno"><input id="rno" className="input" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field></div>
@@ -209,7 +209,7 @@ function FacultyTab() {
           <Field label="Designation" htmlFor="fd"><input id="fd" className="input" value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} /></Field>
           <Field label="Public email" htmlFor="fe"><input id="fe" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
           <Field label="Cabin / location" htmlFor="fc"><input id="fc" className="input" value={form.cabin} onChange={(e) => setForm({ ...form, cabin: e.target.value })} /></Field>
-          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="accent-[#0F766E]" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active (shown in directory)</label>
+          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="accent-[#1F4D3A]" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active (shown in directory)</label>
           <Button type="submit" loading={save.isPending}>Save</Button>
         </form>
       </Modal>
@@ -250,8 +250,8 @@ export default function Admin() {
       <PageHeader eyebrow="Administration" title="Admin Console" description="Users, roles, verified employee registry, faculty data and audit trail." />
       <div className="mb-5 grid grid-cols-3 gap-3">
         <StatCard label="Accounts" value={stats.data?.users ?? '…'} />
-        <StatCard label="Faculty profiles" value={stats.data?.faculty ?? '…'} accent="#1D1D1F" />
-        <StatCard label="Placement programs" value={stats.data?.programs ?? '…'} accent="#D9773C" />
+        <StatCard label="Faculty profiles" value={stats.data?.faculty ?? '…'} accent="#1C1F1A" />
+        <StatCard label="Placement programs" value={stats.data?.programs ?? '…'} accent="#7A2E2E" />
       </div>
       <Tabs.Root value={tab} onValueChange={(t) => navigate(`/admin/${t}`, { replace: true })}>
         <Tabs.List className="mb-5 flex gap-1 overflow-x-auto border-b border-line" aria-label="Admin sections">

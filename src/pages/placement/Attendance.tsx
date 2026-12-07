@@ -102,14 +102,14 @@ export default function SessionAttendance() {
           <Button variant="secondary" size="sm" onClick={() => exportFile('xlsx', true)}><Download className="h-4 w-4" /> Absent list</Button>
           <Button variant="secondary" size="sm" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>
         </div>} />
-      <label className="mb-4 flex items-center gap-2 text-[12.5px] text-ink-2 print:hidden"><input type="checkbox" className="accent-[#0F766E]" checked={contactsExport} onChange={(e) => setContactsExport(e.target.checked)} /> Include student & proctor contact details in exports (handle responsibly)</label>
+      <label className="mb-4 flex items-center gap-2 text-[12.5px] text-ink-2 print:hidden"><input type="checkbox" className="accent-[#1F4D3A]" checked={contactsExport} onChange={(e) => setContactsExport(e.target.checked)} /> Include student & proctor contact details in exports (handle responsibly)</label>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <StatCard label="Expected" value={c.expected} />
-        <StatCard label="Present" value={c.present} accent="#16A34A" hint={`${pct(c.present, c.expected)}%`} />
-        <StatCard label="Absent" value={c.absent} accent="#DC2626" hint={`${pct(c.absent, c.expected)}%`} />
-        <StatCard label="Unmarked" value={unmarked} accent="#94A3B8" />
-        <StatCard label="Completion" value={`${pct(c.present + c.absent, c.expected)}%`} accent="#D9773C" />
+        <StatCard label="Present" value={c.present} accent="#2F6B3F" hint={`${pct(c.present, c.expected)}%`} />
+        <StatCard label="Absent" value={c.absent} accent="#9B2C2C" hint={`${pct(c.absent, c.expected)}%`} />
+        <StatCard label="Unmarked" value={unmarked} accent="#A39E90" />
+        <StatCard label="Completion" value={`${pct(c.present + c.absent, c.expected)}%`} accent="#7A2E2E" />
       </div>
 
       <Card className="mt-4 flex flex-col gap-2 p-3 lg:flex-row lg:items-center print:hidden">
@@ -135,14 +135,14 @@ export default function SessionAttendance() {
           <table className="w-full min-w-[760px] text-[13.5px]">
             <thead className="bg-subtle text-left text-[12.5px] text-ink-2">
               <tr>
-                <th className="w-10 px-3 py-2.5 print:hidden"><input type="checkbox" className="accent-[#0F766E]" aria-label="Select all visible" checked={allSelected} onChange={() => setSel(allSelected ? new Set() : new Set(list.map((r) => r.id)))} /></th>
+                <th className="w-10 px-3 py-2.5 print:hidden"><input type="checkbox" className="accent-[#1F4D3A]" aria-label="Select all visible" checked={allSelected} onChange={() => setSel(allSelected ? new Set() : new Set(list.map((r) => r.id)))} /></th>
                 <th className="px-3 py-2.5">Roll No</th><th className="px-3 py-2.5">Name</th><th className="px-3 py-2.5">Dept</th><th className="px-3 py-2.5">Sec</th><th className="px-3 py-2.5">Attendance</th><th className="px-3 py-2.5 text-right print:hidden">Mark</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
               {list.map((r) => (
                 <tr key={r.id} className={cn(sel.has(r.id) && 'bg-sky/60')}>
-                  <td className="px-3 py-2 print:hidden"><input type="checkbox" className="accent-[#0F766E]" aria-label={`Select ${r.e.full_name}`} checked={sel.has(r.id)} onChange={() => setSel((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })} /></td>
+                  <td className="px-3 py-2 print:hidden"><input type="checkbox" className="accent-[#1F4D3A]" aria-label={`Select ${r.e.full_name}`} checked={sel.has(r.id)} onChange={() => setSel((s) => { const n = new Set(s); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); return n; })} /></td>
                   <td className="px-3 py-2 font-mono text-[12.5px]">{r.e.roll_no}</td>
                   <td className="px-3 py-2"><button className="font-medium hover:text-brand hover:underline" onClick={() => setDetail(r)}>{r.e.full_name}</button></td>
                   <td className="px-3 py-2">{r.e.department ?? '—'}</td><td className="px-3 py-2">{r.e.section ?? '—'}</td>

@@ -19,7 +19,7 @@ const AttendanceOverviewCharts = lazy(() => import('@/components/charts/Attendan
 function MiniList({ title, items, onOpen, empty, action }: { title: string; items: Faculty[]; onOpen: (f: Faculty) => void; empty: string; action?: React.ReactNode }) {
   return (
     <Card className="min-w-0 p-5">
-      <div className="mb-3 flex items-center justify-between"><h2 className="text-[16px] font-semibold">{title}</h2>{action}</div>
+      <div className="mb-3 flex items-center justify-between"><h2 className="text-[19px] font-semibold">{title}</h2>{action}</div>
       {items.length === 0 ? <p className="py-4 text-[14px] text-muted">{empty}</p> : (
         <ul className="divide-y divide-line">
           {items.map((f) => (
@@ -61,9 +61,9 @@ function PlacementOverview() {
       <div className="mb-3 flex items-center justify-between"><h2 className="section-title">Placement overview</h2><Link to="/programs"><Button variant="secondary" size="sm">Manage programs</Button></Link></div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Placement programs" value={data.programs.length} hint={`${active} active`} icon={<ClipboardCheck className="h-5 w-5" />} />
-        <StatCard label="Eligible students" value={students} hint="across your programs" icon={<Users className="h-5 w-5" />} accent="#1D1D1F" />
-        <StatCard label="Today: present" value={sum('present')} hint={`${pct(sum('present'), sum('expected'))}% of ${sum('expected')} expected`} icon={<UserCheck className="h-5 w-5" />} accent="#16A34A" />
-        <StatCard label="Today: absent / unmarked" value={`${sum('absent')} / ${sum('unmarked')}`} hint={`${todays.length} session(s) today`} icon={<UserX className="h-5 w-5" />} accent="#DC2626" />
+        <StatCard label="Eligible students" value={students} hint="across your programs" icon={<Users className="h-5 w-5" />} accent="#1C1F1A" />
+        <StatCard label="Today: present" value={sum('present')} hint={`${pct(sum('present'), sum('expected'))}% of ${sum('expected')} expected`} icon={<UserCheck className="h-5 w-5" />} accent="#2F6B3F" />
+        <StatCard label="Today: absent / unmarked" value={`${sum('absent')} / ${sum('unmarked')}`} hint={`${todays.length} session(s) today`} icon={<UserX className="h-5 w-5" />} accent="#9B2C2C" />
       </div>
       <Suspense fallback={<Spinner />}><AttendanceOverviewCharts sessions={data.sessions} programs={data.programs} /></Suspense>
     </section>
@@ -93,10 +93,10 @@ export default function Dashboard() {
         <CampusImage photo="aerial" priority alt="" sizes="(min-width: 1440px) 1150px, 100vw" className="absolute inset-0 -z-20 h-full w-full" imgClassName="object-[center_55%]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0.35)_50%,rgba(0,0,0,0.05)_100%)]" />
         <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-white/75">{isAdmin ? 'Administrator' : isOfficial ? 'Official' : isOperator ? 'Operator' : 'Student'}</p>
-        <h1 className="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.035em] text-white sm:text-[40px]">{`${greeting()}${name ? `, ${name}` : ''}`}</h1>
+        <h1 className="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.012em] text-white sm:text-[40px]">{`${greeting()}${name ? `, ${name}` : ''}`}</h1>
         <form onSubmit={(e) => { e.preventDefault(); navigate(`/directory${q ? `?q=${encodeURIComponent(q)}` : ''}`); }} className="glass-card mt-6 flex max-w-2xl items-center gap-2 rounded-full p-1.5 pl-5 transition-shadow focus-within:shadow-[0_0_0_4px_rgb(255_255_255/0.25),0_12px_40px_-10px_rgb(0_0_0/0.4)]">
           <Search className="h-5 w-5 shrink-0 text-navy/70" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" style={{ color: '#1D1D1F' }} aria-label="Search faculty" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 bg-transparent py-2 text-[15px] text-ink outline-none" placeholder="Search faculty by name, department or designation…" style={{ color: '#1C1F1A' }} aria-label="Search faculty" />
           <Button type="submit" className="!rounded-full">Search</Button>
         </form>
       </section>
@@ -105,7 +105,7 @@ export default function Dashboard() {
         <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
           <StatusControlCard f={mine} />
           <Card className="p-5">
-            <h2 className="text-[16px] font-semibold">Your presence today</h2>
+            <h2 className="text-[19px] font-semibold">Your presence today</h2>
             <dl className="mt-3 space-y-2 text-[14px]">
               <div className="flex justify-between"><dt className="text-muted">Current status</dt><dd><StatusBadge status={mine.effective_status} /></dd></div>
               <div className="flex justify-between"><dt className="text-muted">Last confirmation</dt><dd>{freshness(mine.confirmed_at, mine.effective_status === 'unconfirmed')}</dd></div>
@@ -123,9 +123,9 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Link to="/directory"><StatCard label="Faculty directory" value={isPending ? '…' : data?.length ?? 0} hint="profiles" icon={<Search className="h-5 w-5" />} /></Link>
-        <Link to="/directory?status=available"><StatCard label="Available now" value={isPending ? '…' : available.length} hint="confirmed today" icon={<Activity className="h-5 w-5" />} accent="#16A34A" /></Link>
-        <Link to="/bookmarks"><StatCard label="My bookmarks" value={bookmarks.size} hint="saved faculty" icon={<BookMarked className="h-5 w-5" />} accent="#C9962E" /></Link>
-        <Link to="/ask-campus"><StatCard label="Campus assistant" value="Ask" hint="AI-powered answers" icon={<Bot className="h-5 w-5" />} accent="#D9773C" /></Link>
+        <Link to="/directory?status=available"><StatCard label="Available now" value={isPending ? '…' : available.length} hint="confirmed today" icon={<Activity className="h-5 w-5" />} accent="#2F6B3F" /></Link>
+        <Link to="/bookmarks"><StatCard label="My bookmarks" value={bookmarks.size} hint="saved faculty" icon={<BookMarked className="h-5 w-5" />} accent="#A9823A" /></Link>
+        <Link to="/ask-campus"><StatCard label="Campus assistant" value="Ask" hint="AI-powered answers" icon={<Bot className="h-5 w-5" />} accent="#7A2E2E" /></Link>
       </div>
 
       {isOperator && (

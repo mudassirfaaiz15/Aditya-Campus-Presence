@@ -29,7 +29,7 @@ export function StatusControlCard({ f, compact = false }: { f: Faculty; compact?
       <div className="flex items-start gap-4">
         <Avatar name={f.display_name} src={f.photo_url} size={compact ? 56 : 72} status={f.effective_status} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[17px] font-semibold">{f.display_name}</h3>
+          <h3 className="truncate text-[20px] font-semibold">{f.display_name}</h3>
           <p className="text-[13px] text-ink-2">{f.designation} · {f.department_name}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge status={f.effective_status} /><span className="text-[12px] text-muted">{freshness(f.confirmed_at, f.effective_status === 'unconfirmed')}</span></div>
           {f.effective_status !== 'unconfirmed' && (f.expected_return || f.status_note) && <p className="mt-1 text-[12.5px] text-ink-2">{f.expected_return && `Back by ${f.expected_return}. `}{f.status_note}</p>}
@@ -67,7 +67,7 @@ export function UpdateAvailability() {
         <StatusControlCard f={mine} />
       ) : (
         <Card className="p-5 sm:p-6">
-          <h3 className="text-[17px] font-semibold">First, find yourself in the Cabin Directory</h3>
+          <h3 className="text-[20px] font-semibold">First, find yourself in the Cabin Directory</h3>
           <p className="mb-4 mt-1 text-[14px] text-ink-2">
             Search your name and select your profile. It is linked to Employee ID <strong>{ctx?.profile?.identifier}</strong> and you can set your availability straight away.
             {isAdmin && ' As an administrator you can also update any profile below.'}
@@ -187,7 +187,7 @@ export function OperatorPage() {
       {isPending ? <Spinner /> : assigned.length === 0 ? (
         q ? <EmptyState title="No officials match your filter" /> : (
           <Card className="p-5 sm:p-6">
-            <h3 className="text-[17px] font-semibold">Choose the officials you assist</h3>
+            <h3 className="text-[20px] font-semibold">Choose the officials you assist</h3>
             <p className="mb-4 mt-1 text-[14px] text-ink-2">Search their names in the Cabin Directory and add them. You can update their availability straight away — no approval needed. Officials can see who manages their status.</p>
             <OperatorPicker />
           </Card>

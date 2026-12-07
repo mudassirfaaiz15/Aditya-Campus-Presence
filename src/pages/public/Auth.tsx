@@ -117,7 +117,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
         <div className="flex h-full flex-col justify-end p-10 xl:p-12">
           <motion.div initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }} className="glass-panel max-w-md rounded-[28px] p-8 text-white">
-            <p className="text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] text-white">Know who’s in, <span className="font-serif italic text-[#5EEAD4]">before you walk over.</span></p>
+            <p className="font-display text-[38px] font-semibold leading-[1.05] tracking-[-0.012em] text-white">Know who’s in, <span className="font-serif italic text-[#D8BC7A]">before you walk over.</span></p>
           </motion.div>
         </div>
       </aside>
@@ -125,7 +125,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }} className="w-full max-w-[460px]">
         <div>
           <p className="eyebrow">{isRegister ? 'Get started' : 'Sign in'}</p>
-          <h1 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.035em]">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
+          <h1 className="mt-2 text-[34px] font-semibold leading-tight tracking-[-0.012em]">{isRegister ? 'Create your account' : 'Welcome back'}</h1>
           <p className="mt-2 text-[14.5px] text-muted">{isRegister ? 'No activation code needed.' : 'Use your roll number or employee ID.'}</p>
 
           <div className="mt-6 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Account category">
@@ -162,7 +162,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             {isRegister && (
               <>
                 <div className="flex gap-1" aria-label={`Password strength ${strength} of 4`}>
-                  {[0, 1, 2, 3].map((i) => <span key={i} className="h-1.5 flex-1 rounded-full transition-colors" style={{ background: i < strength ? ['#DC2626', '#EA580C', '#D97706', '#16A34A'][strength - 1] : '#E2E8F0' }} />)}
+                  {[0, 1, 2, 3].map((i) => <span key={i} className="h-1.5 flex-1 rounded-full transition-colors" style={{ background: i < strength ? ['#9B2C2C', '#A6582A', '#B07A1E', '#2F6B3F'][strength - 1] : '#E2D9C6' }} />)}
                 </div>
                 <Field label="Confirm password" htmlFor="confirm" error={formState.errors.confirm?.message}>
                   <PasswordInput id="confirm" autoComplete="new-password" {...register('confirm')} />

@@ -11,7 +11,7 @@ const VARIANTS: Record<Variant, string> = {
   secondary: 'bg-white text-ink border border-line hover:border-navy/30 hover:text-navy',
   ghost: 'text-ink-2 hover:bg-subtle hover:text-ink',
   danger: 'bg-st-unavailable text-white hover:bg-red-700',
-  gold: 'glass-sheen bg-gold text-navy hover:bg-[#E0B456] shadow-sm',
+  gold: 'glass-sheen bg-gold text-navy hover:bg-[#C9A55C] shadow-sm',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -29,7 +29,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       disabled={disabled || loading}
       className={cn(
-        'inline-flex select-none items-center justify-center gap-2 rounded-lg font-semibold transition duration-150 active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100',
+        'inline-flex select-none items-center justify-center gap-2 rounded-lg font-medium tracking-[0.02em] transition duration-150 active:scale-[0.98] disabled:opacity-60 disabled:active:scale-100',
         size === 'sm' && 'h-8 px-3 text-[13px]',
         size === 'md' && 'h-10 px-4 text-[14px]',
         size === 'lg' && 'h-12 px-6 text-[15px]',
@@ -98,14 +98,14 @@ export function CountUp({ value, duration = 0.9 }: { value: number; duration?: n
   return <motion.span>{text}</motion.span>;
 }
 
-export function StatCard({ label, value, hint, icon, accent = '#0F766E' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
+export function StatCard({ label, value, hint, icon, accent = '#1F4D3A' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
   return (
     <div className="card lift group relative h-full overflow-hidden p-4 sm:p-5">
       <div className="absolute inset-y-4 left-0 w-[3px] rounded-r-full" style={{ background: accent }} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
-          <p className="mt-1.5 font-display text-[30px] font-semibold leading-none text-navy tabular-nums">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
+          <p className="text-[11.5px] font-medium uppercase tracking-[0.16em] text-muted">{label}</p>
+          <p className="mt-1.5 font-display text-[38px] font-semibold leading-none text-navy tabular-nums lining-nums">{typeof value === 'number' ? <CountUp value={value} /> : value}</p>
           {hint && <p className="mt-2 text-[12px] text-muted">{hint}</p>}
         </div>
         {icon && <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-6 group-hover:scale-110" style={{ background: accent + '14', color: accent }}>{icon}</div>}
@@ -118,7 +118,7 @@ export function EmptyState({ title, description, action, icon }: { title: string
   return (
     <div className="card flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="mb-3 grid h-12 w-12 place-items-center rounded-full bg-sky text-brand">{icon ?? <Inbox className="h-6 w-6" />}</div>
-      <h3 className="text-[16px] font-semibold">{title}</h3>
+      <h3 className="text-[19px] font-semibold">{title}</h3>
       {description && <p className="mt-1 max-w-md text-[14px] text-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>

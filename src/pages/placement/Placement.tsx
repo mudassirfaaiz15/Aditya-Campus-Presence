@@ -52,7 +52,7 @@ export function ProgramsList() {
           {list.map((p) => (
             <Link key={p.id} to={`/programs/${p.id}`} className="card group block p-5 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)]">
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0"><p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-gold">{p.organization}</p><h3 className="mt-0.5 text-[16px] font-semibold group-hover:text-brand">{p.title}</h3></div>
+                <div className="min-w-0"><p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-gold">{p.organization}</p><h3 className="mt-0.5 text-[19px] font-semibold group-hover:text-brand">{p.title}</h3></div>
                 <span className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold capitalize', STATUS_STYLE[p.status])}>{p.status}</span>
               </div>
               {p.description && <p className="mt-2 line-clamp-2 text-[13px] text-ink-2">{p.description}</p>}
@@ -322,9 +322,9 @@ export function ProgramDetail() {
         <Tabs.Content value="overview">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard label="Eligible students" value={p.student_count} icon={<Users className="h-5 w-5" />} />
-            <StatCard label="Sessions" value={p.session_count} accent="#1D1D1F" />
-            <StatCard label="Overall attendance" value={`${pct(totals.present, totals.expected)}%`} hint="present ÷ expected, all sessions" accent="#16A34A" />
-            <StatCard label="Marking completion" value={`${pct(totals.present + totals.absent, totals.expected)}%`} hint={`${totals.unmarked} unmarked`} accent="#D9773C" />
+            <StatCard label="Sessions" value={p.session_count} accent="#1C1F1A" />
+            <StatCard label="Overall attendance" value={`${pct(totals.present, totals.expected)}%`} hint="present ÷ expected, all sessions" accent="#2F6B3F" />
+            <StatCard label="Marking completion" value={`${pct(totals.present + totals.absent, totals.expected)}%`} hint={`${totals.unmarked} unmarked`} accent="#7A2E2E" />
           </div>
           {p.description && <Card className="mt-4 p-5 text-[14px] text-ink-2">{p.description}</Card>}
           {!p.student_count && <div className="mt-4"><EmptyState icon={<FileSpreadsheet className="h-6 w-6" />} title="No students uploaded yet" description="Upload the eligible students from an Excel or CSV sheet to start creating sessions." action={<Button onClick={() => setImportOpen(true)}><Upload className="h-4 w-4" /> Import roster</Button>} /></div>}
@@ -375,14 +375,14 @@ export function ProgramDetail() {
           {!all.length ? <EmptyState title="No attendance data yet" /> : (
             <Suspense fallback={<Spinner />}>
               <div className="grid gap-4 lg:grid-cols-3">
-                <Card className="p-5"><h3 className="text-[15px] font-semibold">Distribution (all sessions)</h3><DistributionDonut present={totals.present} absent={totals.absent} unmarked={totals.unmarked} /></Card>
-                <Card className="p-5 lg:col-span-2"><h3 className="text-[15px] font-semibold">Attendance trend</h3><TrendLine sessions={all} /></Card>
+                <Card className="p-5"><h3 className="text-[18px] font-semibold">Distribution (all sessions)</h3><DistributionDonut present={totals.present} absent={totals.absent} unmarked={totals.unmarked} /></Card>
+                <Card className="p-5 lg:col-span-2"><h3 className="text-[18px] font-semibold">Attendance trend</h3><TrendLine sessions={all} /></Card>
                 <Card className="p-5 lg:col-span-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[15px] font-semibold">Department-wise attendance</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-[18px] font-semibold">Department-wise attendance</h3>
                     <select className="input !w-auto !py-1.5 !text-[13px]" value={deptSession ?? all[0].session_id} onChange={(e) => setDeptSession(e.target.value)} aria-label="Session">{all.map((s) => <option key={s.session_id} value={s.session_id}>{s.label} · {s.session_date}</option>)}</select></div>
                   <DepartmentBars rows={deptRows.data ?? []} />
                 </Card>
-                <Card className="p-5"><h3 className="text-[15px] font-semibold">Morning vs Evening</h3><MorningEvening sessions={all} /></Card>
+                <Card className="p-5"><h3 className="text-[18px] font-semibold">Morning vs Evening</h3><MorningEvening sessions={all} /></Card>
               </div>
               <table className="sr-only"><caption>Session attendance</caption><tbody>{all.map((s) => <tr key={s.session_id}><td>{s.label} {s.session_date}</td><td>{s.present} present</td><td>{s.absent} absent</td><td>{s.unmarked} unmarked</td></tr>)}</tbody></table>
             </Suspense>

@@ -4,12 +4,12 @@ export type AvailabilityStatus = 'available' | 'unavailable' | 'in_meeting' | 'a
 export type EffectiveStatus = AvailabilityStatus | 'unconfirmed';
 
 export const STATUS_META: Record<EffectiveStatus, { label: string; color: string; bg: string; fg: string; icon: LucideIcon; description: string }> = {
-  available: { label: 'Available', color: '#16A34A', bg: '#DCFCE7', fg: '#166534', icon: CheckCircle2, description: 'In the cabin and available to meet' },
-  unavailable: { label: 'Unavailable', color: '#DC2626', bg: '#FEE2E2', fg: '#991B1B', icon: XCircle, description: 'Not available right now' },
-  in_meeting: { label: 'In a meeting', color: '#D97706', bg: '#FEF3C7', fg: '#92400E', icon: Users, description: 'Attending a meeting' },
-  at_lunch: { label: 'At lunch', color: '#EA580C', bg: '#FFEDD5', fg: '#9A3412', icon: UtensilsCrossed, description: 'On a lunch break' },
-  on_leave: { label: 'On leave', color: '#64748B', bg: '#F1F5F9', fg: '#334155', icon: Plane, description: 'On leave today' },
-  unconfirmed: { label: 'Unconfirmed', color: '#94A3B8', bg: '#F8FAFC', fg: '#475569', icon: HelpCircle, description: 'No availability confirmed today' },
+  available: { label: 'Available', color: '#2F6B3F', bg: '#E4EEE1', fg: '#1F4A2B', icon: CheckCircle2, description: 'In the cabin and available to meet' },
+  unavailable: { label: 'Unavailable', color: '#9B2C2C', bg: '#F5E1DD', fg: '#6E1F1F', icon: XCircle, description: 'Not available right now' },
+  in_meeting: { label: 'In a meeting', color: '#B07A1E', bg: '#F5EAD2', fg: '#6F4C12', icon: Users, description: 'Attending a meeting' },
+  at_lunch: { label: 'At lunch', color: '#A6582A', bg: '#F4E3D6', fg: '#6C3517', icon: UtensilsCrossed, description: 'On a lunch break' },
+  on_leave: { label: 'On leave', color: '#6B6F66', bg: '#ECEAE3', fg: '#3D4038', icon: Plane, description: 'On leave today' },
+  unconfirmed: { label: 'Unconfirmed', color: '#A39E90', bg: '#F3EFE6', fg: '#5A574D', icon: HelpCircle, description: 'No availability confirmed today' },
 };
 
 /** Order of options in the status picker: the four primary options first, then At lunch. */
@@ -23,7 +23,7 @@ export function effectiveStatus(status: AvailabilityStatus | null | undefined, e
 }
 
 export const ATTENDANCE_META = {
-  present: { label: 'Present', color: '#16A34A', bg: '#DCFCE7', fg: '#166534' },
-  absent: { label: 'Absent', color: '#DC2626', bg: '#FEE2E2', fg: '#991B1B' },
-  unmarked: { label: 'Unmarked', color: '#94A3B8', bg: '#F1F5F9', fg: '#475569' },
+  present: { label: 'Present', color: '#2F6B3F', bg: '#E4EEE1', fg: '#1F4A2B' },
+  absent: { label: 'Absent', color: '#9B2C2C', bg: '#F5E1DD', fg: '#6E1F1F' },
+  unmarked: { label: 'Unmarked', color: '#A39E90', bg: '#EFEADF', fg: '#5A574D' },
 } as const;

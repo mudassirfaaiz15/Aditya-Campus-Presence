@@ -5,8 +5,8 @@ import { pct } from '@/lib/utils';
 export interface SessionSummary { session_id: string; program_id: string; session_date: string; label: string; expected: number; present: number; absent: number; unmarked: number }
 interface Program { id: string; title: string }
 
-const C = { present: '#16A34A', absent: '#DC2626', unmarked: '#94A3B8', brand: '#0F766E', orange: '#D9773C' };
-const tip = { contentStyle: { borderRadius: 10, border: '1px solid #E2E8F0', fontFamily: 'Poppins', fontSize: 12 } };
+const C = { present: '#2F6B3F', absent: '#9B2C2C', unmarked: '#A39E90', brand: '#1F4D3A', orange: '#7A2E2E' };
+const tip = { contentStyle: { borderRadius: 10, border: '1px solid #E2D9C6', fontFamily: 'Poppins', fontSize: 12 } };
 
 export function DistributionDonut({ present, absent, unmarked }: { present: number; absent: number; unmarked: number }) {
   const data = [{ name: 'Present', value: present, c: C.present }, { name: 'Absent', value: absent, c: C.absent }, { name: 'Unmarked', value: unmarked, c: C.unmarked }];
@@ -33,7 +33,7 @@ export function DepartmentBars({ rows }: { rows: { department: string; present: 
     <div className="h-64" role="img" aria-label="Department-wise attendance bar chart">
       <ResponsiveContainer>
         <BarChart data={rows} margin={{ left: -16 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2D9C6" />
           <XAxis dataKey="department" tick={{ fontSize: 11 }} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
           <Tooltip {...tip} />
@@ -53,7 +53,7 @@ export function TrendLine({ sessions }: { sessions: SessionSummary[] }) {
     <div className="h-64" role="img" aria-label="Attendance trend across sessions">
       <ResponsiveContainer>
         <LineChart data={data} margin={{ left: -16 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2D9C6" />
           <XAxis dataKey="name" tick={{ fontSize: 11 }} />
           <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
           <Tooltip {...tip} />
@@ -77,11 +77,11 @@ export function MorningEvening({ sessions }: { sessions: SessionSummary[] }) {
     <div className="h-56" role="img" aria-label="Morning versus evening attendance">
       <ResponsiveContainer>
         <BarChart data={groups} margin={{ left: -16 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2D9C6" />
           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
           <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
           <Tooltip {...tip} />
-          <Bar dataKey="attendance" name="Attendance %" radius={[6, 6, 0, 0]}>{groups.map((g, i) => <Cell key={g.name} fill={[C.brand, C.orange, '#1D1D1F'][i]} />)}</Bar>
+          <Bar dataKey="attendance" name="Attendance %" radius={[6, 6, 0, 0]}>{groups.map((g, i) => <Cell key={g.name} fill={[C.brand, C.orange, '#1C1F1A'][i]} />)}</Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -97,10 +97,10 @@ export function OverviewCharts({ sessions, programs }: { sessions: SessionSummar
   const tot = sessions.reduce((a, s) => ({ present: a.present + s.present, absent: a.absent + s.absent, unmarked: a.unmarked + s.unmarked }), { present: 0, absent: 0, unmarked: 0 });
   return (
     <div className="mt-4 grid gap-4 lg:grid-cols-3">
-      <Card className="p-5"><h3 className="text-[15px] font-semibold">All sessions — distribution</h3><DistributionDonut {...tot} /></Card>
-      <Card className="p-5 lg:col-span-2"><h3 className="text-[15px] font-semibold">Program comparison (attendance %)</h3>
+      <Card className="p-5"><h3 className="text-[18px] font-semibold">All sessions — distribution</h3><DistributionDonut {...tot} /></Card>
+      <Card className="p-5 lg:col-span-2"><h3 className="text-[18px] font-semibold">Program comparison (attendance %)</h3>
         <div className="h-56" role="img" aria-label="Attendance by program">
-          <ResponsiveContainer><BarChart data={byProgram} margin={{ left: -16 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} /><Tooltip {...tip} /><Bar dataKey="attendance" name="Attendance %" fill={C.brand} radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer>
+          <ResponsiveContainer><BarChart data={byProgram} margin={{ left: -16 }}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2D9C6" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} /><Tooltip {...tip} /><Bar dataKey="attendance" name="Attendance %" fill={C.brand} radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer>
         </div>
       </Card>
     </div>

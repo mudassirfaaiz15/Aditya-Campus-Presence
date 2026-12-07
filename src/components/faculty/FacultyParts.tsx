@@ -47,7 +47,7 @@ export function FacultyCard({ f, onOpen, index = 0 }: { f: Faculty; onOpen: (f: 
       <div className="flex items-start gap-3">
         <Avatar name={f.display_name} src={f.photo_url} size={56} status={f.effective_status} />
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[15px] font-semibold leading-snug" title={f.display_name}>{f.display_name}</h3>
+          <h3 className="truncate text-[18px] font-semibold leading-snug" title={f.display_name}>{f.display_name}</h3>
           <p className="line-clamp-2 text-[12.5px] text-ink-2">{f.designation}</p>
           <p className="truncate text-[12px] text-muted">{f.department_name}</p>
         </div>

@@ -208,7 +208,7 @@ function TimeGrid({ days, events, loading, onSlot, onEvent }: { days: Date[]; ev
                     style={{
                       top: (start / 60) * HOUR_PX + 1, height: Math.max(22, ((end - start) / 60) * HOUR_PX - 2),
                       left: `calc(${(col / n) * 100}% + 2px)`, width: `calc(${100 / n}% - 4px)`,
-                      background: CATEGORY_META[e.category].bg, borderColor: CATEGORY_META[e.category].color, color: '#10292C',
+                      background: CATEGORY_META[e.category].bg, borderColor: CATEGORY_META[e.category].color, color: '#1C1F1A',
                     }}>
                     <span className="flex items-center gap-1 font-semibold leading-tight">
                       {e.auto_status && <StatusDot status={e.auto_status} size={7} />}

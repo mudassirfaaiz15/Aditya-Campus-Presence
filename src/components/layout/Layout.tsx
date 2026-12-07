@@ -24,10 +24,10 @@ import { useScrolled } from '@/lib/useScrolled';
 export function Logo({ light = false, compact = false }: { light?: boolean; compact?: boolean }) {
   return (
     <Link to="/" className="group flex items-center gap-2.5" aria-label="Campus Presence home">
-      <BrandMark size={34} light={light} className="drop-shadow-[0_4px_10px_rgb(15_118_110/0.35)] transition-transform duration-500 ease-[var(--ease-apple)] group-hover:-rotate-6 group-hover:scale-105" />
+      <BrandMark size={34} light={light} className="drop-shadow-[0_4px_10px_rgb(22_58_44/0.35)] transition-transform duration-500 ease-[var(--ease-apple)] group-hover:-rotate-6 group-hover:scale-105" />
       <span className={cn('leading-none', compact && 'hidden sm:block')}>
-        <span className={cn('block whitespace-nowrap text-[16.5px] font-semibold tracking-[-0.03em]', light ? 'text-white' : 'text-ink')}>Campus Presence</span>
-        <span className={cn('mt-0.5 block whitespace-nowrap text-[11.5px] font-medium tracking-[-0.01em]', light ? 'text-white/60' : 'text-muted')}>Aditya University</span>
+        <span className={cn('block whitespace-nowrap font-display text-[21px] font-semibold tracking-[-0.005em]', light ? 'text-white' : 'text-ink')}>Campus Presence</span>
+        <span className={cn('mt-1 block whitespace-nowrap text-[9.5px] font-medium uppercase tracking-[0.24em]', light ? 'text-white/60' : 'text-muted')}>Aditya University</span>
       </span>
     </Link>
   );
@@ -54,7 +54,7 @@ export function Footer() {
   );
 }
 
-/** Thin teal→copper reading-progress line plus scroll-to-top on every route change. */
+/** Thin green→brass reading-progress line plus scroll-to-top on every route change. */
 function ScrollChrome() {
   const { pathname } = useLocation();
   useEffect(() => { scrollToTop(); }, [pathname]);
@@ -273,7 +273,7 @@ export function AppLayout() {
           {({ isActive }) => (
             <>
               {isActive && (
-                <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-xl bg-ink shadow-[0_8px_20px_-12px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.12)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
+                <motion.span layoutId="nav-active" className="absolute inset-0 -z-0 rounded-xl bg-navy ring-1 ring-inset ring-gold/25 shadow-[0_8px_20px_-12px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.12)]" transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
                   <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-gold" />
                 </motion.span>
               )}

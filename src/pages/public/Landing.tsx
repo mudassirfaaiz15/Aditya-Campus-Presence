@@ -26,8 +26,8 @@ export default function Landing() {
     <div className="overflow-x-clip">
       {/* Hero */}
       <section className="mx-auto max-w-[1280px] px-4 pb-10 pt-16 text-center sm:px-6 sm:pt-24">
-        <motion.p {...rise(0.05)} className="eyebrow">Aditya University</motion.p>
-        <h1 className="mx-auto mt-4 max-w-4xl text-[44px] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-[72px] lg:text-[88px]">
+        <motion.p {...rise(0.05)} className="eyebrow flex items-center justify-center gap-3"><span aria-hidden className="h-px w-10 bg-gold/60" />Aditya University<span aria-hidden className="h-px w-10 bg-gold/60" /></motion.p>
+        <h1 className="mx-auto mt-4 max-w-4xl text-[54px] font-semibold leading-[0.95] tracking-[-0.015em] sm:text-[88px] lg:text-[108px]">
           <motion.span {...rise(0.12)} className="block">Know who’s in.</motion.span>
           <motion.span {...rise(0.24)} className="block font-serif italic text-brand">Before you walk over.</motion.span>
         </h1>
@@ -59,7 +59,7 @@ export default function Landing() {
               <span className="block truncate text-[15px] font-semibold">Dr. Ananya Rao</span>
               <span className="flex items-center gap-1.5 text-[13px] text-muted"><MapPin className="h-3.5 w-3.5" /> Cabin D-204 · Demo Block</span>
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-[12px] font-semibold text-st-available">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E7EFE4] px-2.5 py-1 text-[12px] font-semibold text-st-available">
               <span className="pulse-ring h-2 w-2 rounded-full bg-st-available text-st-available" /> Available
             </span>
           </motion.div>
@@ -70,8 +70,8 @@ export default function Landing() {
       <section className="mx-auto grid max-w-[1100px] grid-cols-2 gap-y-10 px-4 py-20 sm:px-6 md:grid-cols-4 md:py-28">
         {STATS.map((s, i) => (
           <motion.div key={s.label} {...reveal(i * 0.08)} className="text-center">
-            <p className="text-[40px] font-semibold tracking-[-0.04em] sm:text-[52px]">{s.value}</p>
-            <p className="mx-auto mt-1 max-w-[180px] text-[14px] text-muted">{s.label}</p>
+            <p className="font-display text-[48px] font-semibold leading-none text-brand lining-nums sm:text-[62px]">{s.value}</p>
+            <p className="mx-auto mt-3 max-w-[180px] text-[12px] uppercase tracking-[0.16em] text-muted">{s.label}</p>
           </motion.div>
         ))}
       </section>
@@ -79,7 +79,7 @@ export default function Landing() {
       {/* Bento of features */}
       <section id="features" className="scroll-mt-24 bg-subtle py-20 md:py-28">
         <div className="mx-auto max-w-[1100px] px-4 sm:px-6">
-          <motion.h2 {...reveal()} className="max-w-2xl text-[36px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[52px]">
+          <motion.h2 {...reveal()} className="max-w-2xl text-[42px] font-semibold leading-[1.05] tracking-[-0.012em] sm:text-[60px]">
             Everything the campus needs. <span className="font-serif italic text-muted">Nothing it doesn’t.</span>
           </motion.h2>
           <div className="mt-12 grid gap-4 md:grid-cols-6">
@@ -101,7 +101,7 @@ export default function Landing() {
       <section className="mx-auto grid max-w-[1100px] items-center gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1fr_1.15fr] md:gap-16 md:py-28">
         <motion.div {...reveal()}>
           <p className="eyebrow">Built for Aditya University</p>
-          <h2 className="mt-3 text-[36px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[48px]">
+          <h2 className="mt-3 text-[42px] font-semibold leading-[1.05] tracking-[-0.012em] sm:text-[58px]">
             One campus. <span className="font-serif italic text-brand">Always in sync.</span>
           </h2>
           <p className="mt-5 max-w-md text-[17px] leading-relaxed text-muted">
@@ -118,9 +118,9 @@ export default function Landing() {
 
       {/* Closing call to action */}
       <section className="px-4 pb-24 sm:px-6">
-        <motion.div {...reveal()} className="mx-auto max-w-[1100px] rounded-[32px] bg-ink px-6 py-16 text-center text-white sm:py-20">
-          <h2 className="text-[34px] font-semibold leading-tight tracking-[-0.04em] text-white sm:text-[48px]">
-            Stop walking to <span className="font-serif italic text-[#5EEAD4]">empty cabins.</span>
+        <motion.div {...reveal()} className="mx-auto max-w-[1100px] rounded-[28px] bg-navy px-6 py-16 ring-1 ring-inset ring-gold/30 text-center text-white sm:py-20">
+          <h2 className="text-[40px] font-semibold leading-tight tracking-[-0.012em] text-white sm:text-[58px]">
+            Stop walking to <span className="font-serif italic text-[#D8BC7A]">empty cabins.</span>
           </h2>
           <Link to="/register" className="glass-navy glass-sheen mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3 text-[16px] font-medium text-white transition-transform duration-300 hover:scale-[1.03]">
             Get started <ArrowRight className="h-4 w-4" />
@@ -138,7 +138,7 @@ function Tile({ icon: Icon, title, text, className, delay, accent = false }: {
     <motion.div {...reveal(delay)} className={`lift group relative overflow-hidden rounded-[28px] bg-white p-7 shadow-[var(--shadow-card)] sm:p-8 ${className ?? ''}`}>
       {accent && <span aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand/10 blur-2xl transition-transform duration-700 group-hover:scale-125" />}
       <span className="glass-navy grid h-11 w-11 place-items-center rounded-2xl text-white"><Icon className="h-5 w-5" /></span>
-      <h3 className={`mt-6 font-semibold tracking-[-0.03em] ${accent ? 'text-[28px]' : 'text-[21px]'}`}>{title}</h3>
+      <h3 className={`mt-6 font-semibold tracking-[-0.012em] ${accent ? 'text-[34px]' : 'text-[26px]'}`}>{title}</h3>
       <p className={`mt-2 text-muted ${accent ? 'max-w-md text-[17px]' : 'text-[15px]'}`}>{text}</p>
     </motion.div>
   );

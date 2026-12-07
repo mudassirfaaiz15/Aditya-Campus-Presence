@@ -27,12 +27,12 @@ export type EventInput = Pick<CalendarEvent, 'title' | 'description' | 'location
 export interface PublicEvent { id: string; faculty_id: string; title: string; location: string | null; category: EventCategory; starts_at: string; ends_at: string; all_day: boolean }
 
 export const CATEGORY_META: Record<EventCategory, { label: string; color: string; bg: string; defaultStatus: AvailabilityStatus | null }> = {
-  meeting: { label: 'Meeting', color: '#0F766E', bg: '#E3EEF9', defaultStatus: 'in_meeting' },
-  class: { label: 'Class / lecture', color: '#14857F', bg: '#DDF3F1', defaultStatus: 'unavailable' },
-  event: { label: 'Campus event', color: '#9A6F16', bg: '#F6EFE0', defaultStatus: 'unavailable' },
-  deadline: { label: 'Deadline', color: '#C2410C', bg: '#FFEDD5', defaultStatus: null },
-  leave: { label: 'Leave', color: '#475569', bg: '#EEF1F4', defaultStatus: 'on_leave' },
-  personal: { label: 'Personal', color: '#7C3AED', bg: '#EFE7FD', defaultStatus: null },
+  meeting: { label: 'Meeting', color: '#1F4D3A', bg: '#E4EEE1', defaultStatus: 'in_meeting' },
+  class: { label: 'Class / lecture', color: '#3E6B5A', bg: '#E2ECE6', defaultStatus: 'unavailable' },
+  event: { label: 'Campus event', color: '#A9823A', bg: '#F3EAD3', defaultStatus: 'unavailable' },
+  deadline: { label: 'Deadline', color: '#7A2E2E', bg: '#F3E0DC', defaultStatus: null },
+  leave: { label: 'Leave', color: '#6B6F66', bg: '#ECEAE3', defaultStatus: 'on_leave' },
+  personal: { label: 'Personal', color: '#5B4A6E', bg: '#ECE7EF', defaultStatus: null },
 };
 
 const COLS = 'id, owner_id, faculty_id, title, description, location, category, starts_at, ends_at, all_day, visibility, auto_status, status_applied';

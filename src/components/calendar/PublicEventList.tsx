@@ -20,7 +20,7 @@ export function TodayAgenda() {
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-[16px] font-semibold">Today’s schedule</h2>
+        <h2 className="text-[19px] font-semibold">Today’s schedule</h2>
         <Link to="/calendar" className="text-[13px] font-semibold text-brand hover:underline">Open calendar →</Link>
       </div>
       {isPending ? <div className="skeleton mt-4 h-16" /> : data.length === 0 ? (
