@@ -167,8 +167,8 @@ function RegistryTab() {
           <Field label="Full name *" htmlFor="rn"><input id="rn" required className="input" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
           <Field label="Eligible category" htmlFor="rr"><select id="rr" className="input" value={form.eligible_role} onChange={(e) => setForm({ ...form, eligible_role: e.target.value as never })}><option value="official">Official</option><option value="operator">Operator</option></select></Field>
           <div className="flex flex-col justify-end gap-2 text-[13.5px]">
-            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#12579E]" checked={form.auto_link} onChange={(e) => setForm({ ...form, auto_link: e.target.checked })} /> Auto-link on registration</label>
-            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#12579E]" checked={form.can_manage_placements} onChange={(e) => setForm({ ...form, can_manage_placements: e.target.checked })} /> Placement management</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#0F766E]" checked={form.auto_link} onChange={(e) => setForm({ ...form, auto_link: e.target.checked })} /> Auto-link on registration</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="accent-[#0F766E]" checked={form.can_manage_placements} onChange={(e) => setForm({ ...form, can_manage_placements: e.target.checked })} /> Placement management</label>
           </div>
           {form.eligible_role === 'official' && <div className="sm:col-span-2"><FacultyPicker value={form.faculty_id} onChange={(id) => setForm({ ...form, faculty_id: id })} /></div>}
           <div className="sm:col-span-2"><Field label="Verification notes" htmlFor="rno"><input id="rno" className="input" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></Field></div>
@@ -209,7 +209,7 @@ function FacultyTab() {
           <Field label="Designation" htmlFor="fd"><input id="fd" className="input" value={form.designation} onChange={(e) => setForm({ ...form, designation: e.target.value })} /></Field>
           <Field label="Public email" htmlFor="fe"><input id="fe" className="input" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>
           <Field label="Cabin / location" htmlFor="fc"><input id="fc" className="input" value={form.cabin} onChange={(e) => setForm({ ...form, cabin: e.target.value })} /></Field>
-          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="accent-[#12579E]" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active (shown in directory)</label>
+          <label className="flex items-center gap-2 text-[13.5px]"><input type="checkbox" className="accent-[#0F766E]" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} /> Active (shown in directory)</label>
           <Button type="submit" loading={save.isPending}>Save</Button>
         </form>
       </Modal>
@@ -250,8 +250,8 @@ export default function Admin() {
       <PageHeader eyebrow="Administration" title="Admin Console" description="Users, roles, verified employee registry, faculty data and audit trail." />
       <div className="mb-5 grid grid-cols-3 gap-3">
         <StatCard label="Accounts" value={stats.data?.users ?? '…'} />
-        <StatCard label="Faculty profiles" value={stats.data?.faculty ?? '…'} accent="#0B2343" />
-        <StatCard label="Placement programs" value={stats.data?.programs ?? '…'} accent="#EE6A43" />
+        <StatCard label="Faculty profiles" value={stats.data?.faculty ?? '…'} accent="#1D1D1F" />
+        <StatCard label="Placement programs" value={stats.data?.programs ?? '…'} accent="#D9773C" />
       </div>
       <Tabs.Root value={tab} onValueChange={(t) => navigate(`/admin/${t}`, { replace: true })}>
         <Tabs.List className="mb-5 flex gap-1 overflow-x-auto border-b border-line" aria-label="Admin sections">

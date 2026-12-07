@@ -11,7 +11,7 @@ export const config = { maxDuration: 30 };
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_PUBLISHABLE_KEY;
-const MODEL = process.env.AI_MODEL || 'openai/gpt-5-mini';
+const MODEL = process.env.AI_MODEL || process.env.AI_GATEWAY_MODEL || 'openai/gpt-5-mini';
 const STATUS_LABEL: Record<string, string> = { available: 'Available', unavailable: 'Unavailable', in_meeting: 'In a meeting', at_lunch: 'At lunch', on_leave: 'On leave', unconfirmed: 'Unconfirmed' };
 
 type Dir = { id: string; display_name: string; designation: string; department_code: string | null; department_name: string | null; effective_status: string; confirmed_at: string | null; status_note: string | null; expected_return: string | null; cabin: string | null; building: string | null; is_senior_official: boolean; seniority_rank: number };

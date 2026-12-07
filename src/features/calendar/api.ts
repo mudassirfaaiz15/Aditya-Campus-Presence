@@ -27,7 +27,7 @@ export type EventInput = Pick<CalendarEvent, 'title' | 'description' | 'location
 export interface PublicEvent { id: string; faculty_id: string; title: string; location: string | null; category: EventCategory; starts_at: string; ends_at: string; all_day: boolean }
 
 export const CATEGORY_META: Record<EventCategory, { label: string; color: string; bg: string; defaultStatus: AvailabilityStatus | null }> = {
-  meeting: { label: 'Meeting', color: '#12579E', bg: '#E3EEF9', defaultStatus: 'in_meeting' },
+  meeting: { label: 'Meeting', color: '#0F766E', bg: '#E3EEF9', defaultStatus: 'in_meeting' },
   class: { label: 'Class / lecture', color: '#14857F', bg: '#DDF3F1', defaultStatus: 'unavailable' },
   event: { label: 'Campus event', color: '#9A6F16', bg: '#F6EFE0', defaultStatus: 'unavailable' },
   deadline: { label: 'Deadline', color: '#C2410C', bg: '#FFEDD5', defaultStatus: null },

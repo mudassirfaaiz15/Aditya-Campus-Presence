@@ -249,8 +249,8 @@ export function SettingsPage() {
       <PageHeader title="Settings" />
       <Card className="p-6">
         <h2 className="text-[16px] font-semibold">Notifications</h2>
-        <label className="mt-4 flex items-center justify-between gap-4 text-[14px]"><span>In-app alerts when followed faculty become available</span><input type="checkbox" className="h-5 w-5 accent-[#12579E]" checked={prefs?.notify_in_app ?? true} onChange={(e) => setPref({ notify_in_app: e.target.checked })} /></label>
-        <label className="mt-3 flex items-center justify-between gap-4 text-[14px]"><span>Browser notifications (optional, asks permission)</span><input type="checkbox" className="h-5 w-5 accent-[#12579E]" checked={prefs?.notify_browser ?? false} onChange={async (e) => {
+        <label className="mt-4 flex items-center justify-between gap-4 text-[14px]"><span>In-app alerts when followed faculty become available</span><input type="checkbox" className="h-5 w-5 accent-[#0F766E]" checked={prefs?.notify_in_app ?? true} onChange={(e) => setPref({ notify_in_app: e.target.checked })} /></label>
+        <label className="mt-3 flex items-center justify-between gap-4 text-[14px]"><span>Browser notifications (optional, asks permission)</span><input type="checkbox" className="h-5 w-5 accent-[#0F766E]" checked={prefs?.notify_browser ?? false} onChange={async (e) => {
           if (e.target.checked && typeof Notification !== 'undefined') { const p = await Notification.requestPermission(); if (p !== 'granted') return toast.error('Browser notifications were not allowed'); }
           setPref({ notify_browser: e.target.checked });
         }} /></label>

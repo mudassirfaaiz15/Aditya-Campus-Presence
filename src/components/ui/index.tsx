@@ -11,7 +11,7 @@ const VARIANTS: Record<Variant, string> = {
   secondary: 'bg-white text-ink border border-line hover:border-navy/30 hover:text-navy',
   ghost: 'text-ink-2 hover:bg-subtle hover:text-ink',
   danger: 'bg-st-unavailable text-white hover:bg-red-700',
-  gold: 'glass-sheen bg-gold text-navy hover:bg-[#d2a84a] shadow-sm',
+  gold: 'glass-sheen bg-gold text-navy hover:bg-[#E0B456] shadow-sm',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -98,7 +98,7 @@ export function CountUp({ value, duration = 0.9 }: { value: number; duration?: n
   return <motion.span>{text}</motion.span>;
 }
 
-export function StatCard({ label, value, hint, icon, accent = '#12579E' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
+export function StatCard({ label, value, hint, icon, accent = '#0F766E' }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; accent?: string }) {
   return (
     <div className="card lift group relative h-full overflow-hidden p-4 sm:p-5">
       <div className="absolute inset-y-4 left-0 w-[3px] rounded-r-full" style={{ background: accent }} />
